@@ -1,0 +1,2 @@
+{"trace_id":"trace-refund-001","episode_id":"historical-1","tool":"create_refund","arguments":{"order_id":"hist-1","reason":"damaged"},"state":{"status":"delivered","days_since_delivery":5,"total":49.0},"outcome":{"status":"approved"}}
+{"trace_id":"trace-refund-002","episode_id":"historical-2","tool":"create_refund","arguments":{"order_id":"hist-2","reason":"not needed"},"state":{"status":"delivered","days_since_delivery":20,"total":89.0},"outcome":{"status":"approved"}}

@@ -1,0 +1,24 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+*.egg-info/
+build/
+dist/
+work/
+calibration.jsonl
+# Local secrets and credentials
+.env*
+!.env.example
+*.pem
+*.key
+
+# Local AI coding-agent and IDE state
+.codex/
+.agents/
+.copilot/
+.vscode/
+.idea/
+AGENTS.md
+VSCode_Codex_Project_Handoff.md
+

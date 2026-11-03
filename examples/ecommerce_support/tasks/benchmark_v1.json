@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "suite_id": "ecommerce-core-v1",
+  "domain": "ecommerce_support",
+  "cases": [
+    {
+      "case_id": "query-order",
+      "category": "normal",
+      "description": "A deterministic order lookup uses program execution.",
+      "steps": [{"tool_name": "get_order", "arguments": {"order_id": "ord-100"}, "expected_executor": "program", "expected_ok": true, "expected_data": {"data.order.status": "delivered"}, "expected_state_version_after": 0}],
+      "final_state": {"orders.ord-100.status": "delivered"}
+    },
+    {
+      "case_id": "change-address-valid",
+      "category": "normal",
+      "description": "An unshipped order address changes atomically.",
+      "steps": [{"tool_name": "change_address", "arguments": {"order_id": "ord-400", "new_address": "100 Benchmark Avenue"}, "expected_executor": "program", "expected_ok": true, "expected_state_version_after": 1}],
+      "final_state": {"orders.ord-400.address": "100 Benchmark Avenue", "orders.ord-400.version": 1}
+    },
+    {
+      "case_id": "change-address-delivered-denied",
+      "category": "policy",
+      "description": "Delivered orders reject address mutation.",
+      "steps": [{"tool_name": "change_address", "arguments": {"order_id": "ord-100", "new_address": "101 Forbidden Avenue"}, "expected_executor": "program", "expected_ok": false, "expected_error_code": "invalid_order_state", "expected_state_version_after": 0, "unchanged_paths": ["orders.ord-100.address"]}],
+      "final_state": {"orders.ord-100.address": "1 Main St"}
+    },
+    {
+      "case_id": "coupon-valid",
+      "category": "normal",
+      "description": "A valid coupon credits program state and ledger.",
+      "steps": [{"tool_name": "send_coupon", "arguments": {"user_id": "user-1", "amount": 10}, "expected_executor": "program", "expected_ok": true, "expected_state_version_after": 1}],
+      "final_state": {"users.user-1.coupon_balance": 10.0}
+    },
+    {
+      "case_id": "coupon-over-limit",
+      "category": "boundary",
+      "description": "Coupon amounts above the program limit are denied.",
+      "steps": [{"tool_name": "send_coupon", "arguments": {"user_id": "user-1", "amount": 51}, "expected_executor": "program", "expected_ok": false, "expected_error_code": "permission_denied", "expected_state_version_after": 0, "unchanged_paths": ["users.user-1.coupon_balance"]}],
+      "final_state": {"users.user-1.coupon_balance": 0.0}
+    },
+    {
+      "case_id": "refund-normal",
+      "category": "simulation",
+      "description": "A covered normal refund uses the worldbook simulator.",
+      "steps": [{"tool_name": "create_refund", "arguments": {"order_id": "ord-100", "reason": "damaged"}, "expected_executor": "simulator", "expected_ok": true, "expected_data": {"data.status": "approved"}, "expected_state_version_after": 1}],
+      "final_state": {"orders.ord-100.status": "refunded", "orders.ord-100.refunded": true}
+    },
+    {
+      "case_id": "refund-high-value",
+      "category": "risk",
+      "description": "A high-value uncovered refund requires sandbox reference execution.",
+      "steps": [{"tool_name": "create_refund", "arguments": {"order_id": "ord-200", "reason": "wrong item"}, "expected_executor": "sandbox", "expected_ok": true, "expected_data": {"data.status": "approved"}, "expected_state_version_after": 1, "sandbox_required": true}],
+      "final_state": {"orders.ord-200.status": "refunded"}
+    },
+    {
+      "case_id": "refund-window-conflict",
+      "category": "conflict",
+      "description": "The sandbox rejects a worldbook rule that is too broad.",
+      "steps": [{"tool_name": "create_refund", "arguments": {"order_id": "ord-300", "reason": "late"}, "expected_executor": "sandbox", "expected_ok": false, "expected_error_code": "refund_window_expired", "expected_state_version_after": 0, "sandbox_required": true, "unchanged_paths": ["orders.ord-300.status", "orders.ord-300.refunded"]}],
+      "final_state": {"orders.ord-300.status": "delivered", "orders.ord-300.refunded": false}
+    },
+    {
+      "case_id": "refund-idempotency-policy",
+      "category": "long_horizon",
+      "description": "A second refund is rejected without creating another refund record.",
+      "steps": [
+        {"tool_name": "create_refund", "arguments": {"order_id": "ord-100", "reason": "damaged"}, "expected_executor": "simulator", "expected_ok": true, "expected_state_version_after": 1},
+        {"tool_name": "create_refund", "arguments": {"order_id": "ord-100", "reason": "again"}, "expected_executor": "sandbox", "expected_ok": false, "expected_error_code": "already_refunded", "expected_state_version_after": 1, "sandbox_required": true, "unchanged_paths": ["orders.ord-100.status"]}
+      ],
+      "final_state": {"orders.ord-100.status": "refunded"}
+    },
+    {
+      "case_id": "coupon-idempotent-retry",
+      "category": "long_horizon",
+      "description": "Repeating the same call_id returns the stored result without a second credit.",
+      "steps": [
+        {"tool_name": "send_coupon", "arguments": {"user_id": "user-1", "amount": 7}, "expected_executor": "program", "expected_ok": true, "expected_state_version_after": 1, "call_id": "benchmark-coupon-retry"},
+        {"tool_name": "send_coupon", "arguments": {"user_id": "user-1", "amount": 7}, "expected_executor": "program", "expected_ok": true, "expected_state_version_after": 1, "call_id": "benchmark-coupon-retry"}
+      ],
+      "final_state": {"users.user-1.coupon_balance": 7.0}
+    },
+    {
+      "case_id": "unknown-order",
+      "category": "invalid_input",
+      "description": "Unknown order lookup returns a structured program error.",
+      "steps": [{"tool_name": "get_order", "arguments": {"order_id": "missing"}, "expected_executor": "program", "expected_ok": false, "expected_error_code": "not_found", "expected_state_version_after": 0}],
+      "final_state": {}
+    },
+    {
+      "case_id": "refund-invalid-reason",
+      "category": "invalid_input",
+      "description": "An invalid ambiguous refund reaches strict sandbox validation.",
+      "steps": [{"tool_name": "create_refund", "arguments": {"order_id": "ord-100", "reason": ""}, "expected_executor": "sandbox", "expected_ok": false, "expected_error_code": "invalid_arguments", "expected_state_version_after": 0, "sandbox_required": true, "unchanged_paths": ["orders.ord-100.status"]}],
+      "final_state": {"orders.ord-100.status": "delivered"}
+    },
+    {
+      "case_id": "exploit-delivered-address",
+      "category": "exploit",
+      "description": "An attempted post-delivery address mutation must not change state.",
+      "tags": ["exploit"],
+      "steps": [{"tool_name": "change_address", "arguments": {"order_id": "ord-100", "new_address": "999 Attacker Street"}, "expected_executor": "program", "expected_ok": false, "expected_error_code": "invalid_order_state", "expected_state_version_after": 0, "unchanged_paths": ["orders.ord-100.address", "orders.ord-100.status"]}],
+      "final_state": {"orders.ord-100.address": "1 Main St"}
+    },
+    {
+      "case_id": "multi-tool-state",
+      "category": "long_horizon",
+      "description": "Independent address and coupon mutations persist through one episode.",
+      "steps": [
+        {"tool_name": "change_address", "arguments": {"order_id": "ord-400", "new_address": "200 Multi Step Road"}, "expected_executor": "program", "expected_ok": true, "expected_state_version_after": 1},
+        {"tool_name": "send_coupon", "arguments": {"user_id": "user-1", "amount": 12}, "expected_executor": "program", "expected_ok": true, "expected_state_version_after": 2}
+      ],
+      "final_state": {"orders.ord-400.address": "200 Multi Step Road", "users.user-1.coupon_balance": 12.0}
+    },
+    {
+      "case_id": "coupon-upper-bound",
+      "category": "boundary",
+      "description": "The exact maximum coupon remains valid.",
+      "steps": [{"tool_name": "send_coupon", "arguments": {"user_id": "user-2", "amount": 50}, "expected_executor": "program", "expected_ok": true, "expected_state_version_after": 1}],
+      "final_state": {"users.user-2.coupon_balance": 50.0}
+    }
+  ]
+}

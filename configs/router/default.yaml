@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "strategy": "risk_calibration_aware",
+  "simulator_min_confidence": 0.8,
+  "max_calibration_mismatch_rate": 0.2,
+  "high_value_refund_threshold": 200.0,
+  "sandbox_risk_flags": ["high_value", "policy_conflict", "rare_state"],
+  "costs": {"program": 0.01, "simulator": 0.1, "sandbox": 1.0}
+}

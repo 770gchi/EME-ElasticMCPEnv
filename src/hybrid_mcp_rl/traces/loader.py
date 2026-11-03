@@ -1,0 +1,59 @@
+"""JSONL loading plus compatibility adaptation for the MVP legacy trace format."""
+
+from __future__ import annotations
+
+import json
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from .models import EpisodeTrace, Observation, TraceEvent
+
+
+def _legacy_events(value: dict[str, Any]) -> tuple[TraceEvent, TraceEvent]:
+    trace_id = str(value["trace_id"])
+    episode_id = str(value["episode_id"])
+    call_id = trace_id
+    action = TraceEvent.action(
+        event_id=f"{trace_id}:action",
+        episode_id=episode_id,
+        sequence=0,
+        call_id=call_id,
+        tool_name=value["tool"],
+        arguments=value.get("arguments", {}),
+        evidence_id=trace_id,
+    )
+    observation = TraceEvent.observation(
+        event_id=f"{trace_id}:observation",
+        episode_id=episode_id,
+        sequence=1,
+        observation=Observation(
+            call_id=call_id,
+            ok=value.get("error") is None,
+            data=value.get("outcome", {}),
+            error=value.get("error"),
+            metadata={"legacy_state": value.get("state", {}), "adapted_from": "legacy_call_record_v0"},
+        ),
+        evidence_id=trace_id,
+    )
+    return action, observation
+
+
+def load_jsonl(path: str | Path) -> list[EpisodeTrace]:
+    grouped: dict[str, list[TraceEvent]] = defaultdict(list)
+    with Path(path).open(encoding="utf-8") as handle:
+        for line_number, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                value = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"Invalid JSON on line {line_number}: {exc.msg}") from exc
+            try:
+                events = (TraceEvent.from_dict(value),) if "kind" in value else _legacy_events(value)
+            except (KeyError, TypeError) as exc:
+                raise ValueError(f"Invalid trace record on line {line_number}: missing or invalid {exc}") from exc
+            for event in events:
+                grouped[event.episode_id].append(event)
+    return [EpisodeTrace(episode_id, tuple(sorted(events, key=lambda event: event.sequence))) for episode_id, events in sorted(grouped.items())]
+

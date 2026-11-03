@@ -1,0 +1,6 @@
+[
+  {"tool_name":"get_order","arguments":{"order_id":"ord-100"}},
+  {"tool_name":"create_refund","arguments":{"order_id":"ord-100","reason":"damaged"}},
+  {"tool_name":"create_refund","arguments":{"order_id":"ord-200","reason":"wrong item"}},
+  {"tool_name":"create_refund","arguments":{"order_id":"ord-300","reason":"late complaint"}}
+]

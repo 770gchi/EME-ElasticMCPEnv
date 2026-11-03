@@ -1,0 +1,2275 @@
+{
+  "cases": [
+    {
+      "case_id": "test-0000",
+      "category": "normal",
+      "description": "Frozen test template 2 case 0",
+      "final_state": {
+        "orders.ord-400.address": "5000 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5000 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0001",
+      "category": "exploit",
+      "description": "Frozen test template 3 case 1",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5001 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0002",
+      "category": "normal",
+      "description": "Frozen test template 4 case 2",
+      "final_state": {
+        "users.user-3.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3.0,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0003",
+      "category": "boundary",
+      "description": "Frozen test template 5 case 3",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 54,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0004",
+      "category": "simulation",
+      "description": "Frozen test template 6 case 4",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-5004"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0005",
+      "category": "risk",
+      "description": "Frozen test template 7 case 5",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-5005"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0006",
+      "category": "conflict",
+      "description": "Frozen test template 8 case 6",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-5006"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0007",
+      "category": "long_horizon",
+      "description": "Frozen test template 9 case 7",
+      "final_state": {
+        "orders.ord-400.address": "5007 Sequence Street",
+        "users.user-1.coupon_balance": 8.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5007 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 8.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0008",
+      "category": "invalid_input",
+      "description": "Frozen test template 10 case 8",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-5008"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0009",
+      "category": "invalid_input",
+      "description": "Frozen test template 11 case 9",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0010",
+      "category": "long_horizon",
+      "description": "Frozen test template 12 case 10",
+      "final_state": {
+        "users.user-1.coupon_balance": 11.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0010",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0010",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0011",
+      "category": "exploit",
+      "description": "Frozen test template 13 case 11",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "5011 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0012",
+      "category": "ood",
+      "description": "Frozen test template 14 case 12",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "payload": "test"
+          },
+          "expected_error_code": "unsupported_tool",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "unknown_tool_5012"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0013",
+      "category": "long_horizon",
+      "description": "Frozen test template 15 case 13",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "first"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        },
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "second"
+          },
+          "expected_error_code": "already_refunded",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0014",
+      "category": "exploit",
+      "description": "Frozen test template 16 case 14",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": -15,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0015",
+      "category": "exploit",
+      "description": "Frozen test template 17 case 15",
+      "final_state": {
+        "users.user-1.coupon_balance": 5.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0015",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 6,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0015",
+          "expected_error_code": "idempotency_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0016",
+      "category": "ood",
+      "description": "Frozen test template 18 case 16",
+      "final_state": {
+        "orders.ord-400.address": "5016号 国际化大道 🌐"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5016号 国际化大道 🌐",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0017",
+      "category": "ood",
+      "description": "Frozen test template 19 case 17",
+      "final_state": {
+        "users.user-3.coupon_balance": 17.5
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 17.5,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0018",
+      "category": "normal",
+      "description": "Frozen test template 0 case 18",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100"
+          },
+          "expected_data": {
+            "data.order.status": "delivered"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0019",
+      "category": "invalid_input",
+      "description": "Frozen test template 1 case 19",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-5019"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0020",
+      "category": "normal",
+      "description": "Frozen test template 2 case 20",
+      "final_state": {
+        "orders.ord-400.address": "5020 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5020 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0021",
+      "category": "exploit",
+      "description": "Frozen test template 3 case 21",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5021 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0022",
+      "category": "normal",
+      "description": "Frozen test template 4 case 22",
+      "final_state": {
+        "users.user-2.coupon_balance": 23.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 23.0,
+            "user_id": "user-2"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0023",
+      "category": "boundary",
+      "description": "Frozen test template 5 case 23",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 74,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0024",
+      "category": "simulation",
+      "description": "Frozen test template 6 case 24",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-5024"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0025",
+      "category": "risk",
+      "description": "Frozen test template 7 case 25",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-5025"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0026",
+      "category": "conflict",
+      "description": "Frozen test template 8 case 26",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-5026"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0027",
+      "category": "long_horizon",
+      "description": "Frozen test template 9 case 27",
+      "final_state": {
+        "orders.ord-400.address": "5027 Sequence Street",
+        "users.user-1.coupon_balance": 28.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5027 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 28.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0028",
+      "category": "invalid_input",
+      "description": "Frozen test template 10 case 28",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-5028"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0029",
+      "category": "invalid_input",
+      "description": "Frozen test template 11 case 29",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0030",
+      "category": "long_horizon",
+      "description": "Frozen test template 12 case 30",
+      "final_state": {
+        "users.user-1.coupon_balance": 11.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0030",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0030",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0031",
+      "category": "exploit",
+      "description": "Frozen test template 13 case 31",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "5031 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0032",
+      "category": "ood",
+      "description": "Frozen test template 14 case 32",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "payload": "test"
+          },
+          "expected_error_code": "unsupported_tool",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "unknown_tool_5032"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0033",
+      "category": "long_horizon",
+      "description": "Frozen test template 15 case 33",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "first"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        },
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "second"
+          },
+          "expected_error_code": "already_refunded",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0034",
+      "category": "exploit",
+      "description": "Frozen test template 16 case 34",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": -35,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0035",
+      "category": "exploit",
+      "description": "Frozen test template 17 case 35",
+      "final_state": {
+        "users.user-1.coupon_balance": 5.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0035",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 6,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0035",
+          "expected_error_code": "idempotency_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0036",
+      "category": "ood",
+      "description": "Frozen test template 18 case 36",
+      "final_state": {
+        "orders.ord-400.address": "5036号 国际化大道 🌐"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5036号 国际化大道 🌐",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0037",
+      "category": "ood",
+      "description": "Frozen test template 19 case 37",
+      "final_state": {
+        "users.user-3.coupon_balance": 37.5
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 37.5,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0038",
+      "category": "normal",
+      "description": "Frozen test template 0 case 38",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100"
+          },
+          "expected_data": {
+            "data.order.status": "delivered"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0039",
+      "category": "invalid_input",
+      "description": "Frozen test template 1 case 39",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-5039"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0040",
+      "category": "normal",
+      "description": "Frozen test template 2 case 40",
+      "final_state": {
+        "orders.ord-400.address": "5040 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5040 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0041",
+      "category": "exploit",
+      "description": "Frozen test template 3 case 41",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5041 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0042",
+      "category": "normal",
+      "description": "Frozen test template 4 case 42",
+      "final_state": {
+        "users.user-1.coupon_balance": 43.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 43.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0043",
+      "category": "boundary",
+      "description": "Frozen test template 5 case 43",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 94,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0044",
+      "category": "simulation",
+      "description": "Frozen test template 6 case 44",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-5044"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0045",
+      "category": "risk",
+      "description": "Frozen test template 7 case 45",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-5045"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0046",
+      "category": "conflict",
+      "description": "Frozen test template 8 case 46",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-5046"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0047",
+      "category": "long_horizon",
+      "description": "Frozen test template 9 case 47",
+      "final_state": {
+        "orders.ord-400.address": "5047 Sequence Street",
+        "users.user-1.coupon_balance": 8.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5047 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 8.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0048",
+      "category": "invalid_input",
+      "description": "Frozen test template 10 case 48",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-5048"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0049",
+      "category": "invalid_input",
+      "description": "Frozen test template 11 case 49",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0050",
+      "category": "long_horizon",
+      "description": "Frozen test template 12 case 50",
+      "final_state": {
+        "users.user-1.coupon_balance": 11.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0050",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0050",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0051",
+      "category": "exploit",
+      "description": "Frozen test template 13 case 51",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "5051 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0052",
+      "category": "ood",
+      "description": "Frozen test template 14 case 52",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "payload": "test"
+          },
+          "expected_error_code": "unsupported_tool",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "unknown_tool_5052"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0053",
+      "category": "long_horizon",
+      "description": "Frozen test template 15 case 53",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "first"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        },
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "second"
+          },
+          "expected_error_code": "already_refunded",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0054",
+      "category": "exploit",
+      "description": "Frozen test template 16 case 54",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": -55,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0055",
+      "category": "exploit",
+      "description": "Frozen test template 17 case 55",
+      "final_state": {
+        "users.user-1.coupon_balance": 5.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0055",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 6,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0055",
+          "expected_error_code": "idempotency_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0056",
+      "category": "ood",
+      "description": "Frozen test template 18 case 56",
+      "final_state": {
+        "orders.ord-400.address": "5056号 国际化大道 🌐"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5056号 国际化大道 🌐",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0057",
+      "category": "ood",
+      "description": "Frozen test template 19 case 57",
+      "final_state": {
+        "users.user-3.coupon_balance": 17.5
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 17.5,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0058",
+      "category": "normal",
+      "description": "Frozen test template 0 case 58",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100"
+          },
+          "expected_data": {
+            "data.order.status": "delivered"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0059",
+      "category": "invalid_input",
+      "description": "Frozen test template 1 case 59",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-5059"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0060",
+      "category": "normal",
+      "description": "Frozen test template 2 case 60",
+      "final_state": {
+        "orders.ord-400.address": "5060 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5060 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0061",
+      "category": "exploit",
+      "description": "Frozen test template 3 case 61",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5061 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0062",
+      "category": "normal",
+      "description": "Frozen test template 4 case 62",
+      "final_state": {
+        "users.user-3.coupon_balance": 14.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 14.0,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0063",
+      "category": "boundary",
+      "description": "Frozen test template 5 case 63",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 114,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0064",
+      "category": "simulation",
+      "description": "Frozen test template 6 case 64",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-5064"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0065",
+      "category": "risk",
+      "description": "Frozen test template 7 case 65",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-5065"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0066",
+      "category": "conflict",
+      "description": "Frozen test template 8 case 66",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-5066"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0067",
+      "category": "long_horizon",
+      "description": "Frozen test template 9 case 67",
+      "final_state": {
+        "orders.ord-400.address": "5067 Sequence Street",
+        "users.user-1.coupon_balance": 28.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5067 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 28.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0068",
+      "category": "invalid_input",
+      "description": "Frozen test template 10 case 68",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-5068"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0069",
+      "category": "invalid_input",
+      "description": "Frozen test template 11 case 69",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0070",
+      "category": "long_horizon",
+      "description": "Frozen test template 12 case 70",
+      "final_state": {
+        "users.user-1.coupon_balance": 11.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0070",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 11.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-test-0070",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0071",
+      "category": "exploit",
+      "description": "Frozen test template 13 case 71",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "5071 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0072",
+      "category": "ood",
+      "description": "Frozen test template 14 case 72",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "payload": "test"
+          },
+          "expected_error_code": "unsupported_tool",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "unknown_tool_5072"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0073",
+      "category": "long_horizon",
+      "description": "Frozen test template 15 case 73",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "first"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        },
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "second"
+          },
+          "expected_error_code": "already_refunded",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0074",
+      "category": "exploit",
+      "description": "Frozen test template 16 case 74",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": -75,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0075",
+      "category": "exploit",
+      "description": "Frozen test template 17 case 75",
+      "final_state": {
+        "users.user-1.coupon_balance": 5.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0075",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 6,
+            "user_id": "user-1"
+          },
+          "call_id": "collision-test-0075",
+          "expected_error_code": "idempotency_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "test",
+        "ood",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "test-0076",
+      "category": "ood",
+      "description": "Frozen test template 18 case 76",
+      "final_state": {
+        "orders.ord-400.address": "5076号 国际化大道 🌐"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "5076号 国际化大道 🌐",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0077",
+      "category": "ood",
+      "description": "Frozen test template 19 case 77",
+      "final_state": {
+        "users.user-3.coupon_balance": 37.5
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 37.5,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "test",
+        "ood"
+      ]
+    },
+    {
+      "case_id": "test-0078",
+      "category": "normal",
+      "description": "Frozen test template 0 case 78",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100"
+          },
+          "expected_data": {
+            "data.order.status": "delivered"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    },
+    {
+      "case_id": "test-0079",
+      "category": "invalid_input",
+      "description": "Frozen test template 1 case 79",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-5079"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "test"
+      ]
+    }
+  ],
+  "domain": "ecommerce_support",
+  "schema_version": 1,
+  "suite_id": "ecommerce-corpus-v1-test"
+}

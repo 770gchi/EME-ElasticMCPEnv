@@ -1,0 +1,38 @@
+{
+  "failure_classifications": {},
+  "files": {
+    "tasks.jsonl": {
+      "records": 15,
+      "sha256": "07366dfb02f71cf9ec31c6e68d31ef56496dad3e2486dda41b7c27d1c0d28c4f"
+    },
+    "trajectories.jsonl": {
+      "records": 15,
+      "sha256": "1fba5fc1ff71a9ffbfca027b50f1ad46592292e4dbad9f23fb4803b13de12fb9"
+    },
+    "verification.jsonl": {
+      "records": 15,
+      "sha256": "61256acf3e4701179de767c7df78c1dbe2befb4f3e4a2cd8f681736a5f217be0"
+    }
+  },
+  "generator": "deterministic_ecommerce",
+  "generator_version": "1",
+  "leakage_audit": {
+    "near_duplicate_pairs": [],
+    "overlaps": {
+      "entities": [],
+      "expressions": [],
+      "rule_templates": [],
+      "state_templates": []
+    },
+    "passed": true
+  },
+  "schema_version": 1,
+  "seed": 20261103,
+  "split_counts": {
+    "test": 5,
+    "train": 5,
+    "validation": 5
+  },
+  "tasks": 15,
+  "verified": 15
+}

@@ -1,0 +1,3337 @@
+{
+  "cases": [
+    {
+      "case_id": "train-0000",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 0",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 51,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0001",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 1",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1001"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0002",
+      "category": "risk",
+      "description": "Frozen train template 7 case 2",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1002"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0003",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 3",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1003"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0004",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 4",
+      "final_state": {
+        "orders.ord-400.address": "1004 Sequence Street",
+        "users.user-1.coupon_balance": 5.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1004 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 5.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0005",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 5",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1005"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0006",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 6",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0007",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 7",
+      "final_state": {
+        "users.user-1.coupon_balance": 8.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 8.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0007",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 8.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0007",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0008",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 8",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1008 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0009",
+      "category": "normal",
+      "description": "Frozen train template 0 case 9",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0010",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 10",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1010"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0011",
+      "category": "normal",
+      "description": "Frozen train template 2 case 11",
+      "final_state": {
+        "orders.ord-400.address": "1011 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1011 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0012",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 12",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1012 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0013",
+      "category": "normal",
+      "description": "Frozen train template 4 case 13",
+      "final_state": {
+        "users.user-2.coupon_balance": 14.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 14.0,
+            "user_id": "user-2"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0014",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 14",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 65,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0015",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 15",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1015"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0016",
+      "category": "risk",
+      "description": "Frozen train template 7 case 16",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1016"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0017",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 17",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1017"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0018",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 18",
+      "final_state": {
+        "orders.ord-400.address": "1018 Sequence Street",
+        "users.user-1.coupon_balance": 19.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1018 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 19.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0019",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 19",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1019"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0020",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 20",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0021",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 21",
+      "final_state": {
+        "users.user-1.coupon_balance": 2.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 2.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0021",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 2.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0021",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0022",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 22",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1022 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0023",
+      "category": "normal",
+      "description": "Frozen train template 0 case 23",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0024",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 24",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1024"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0025",
+      "category": "normal",
+      "description": "Frozen train template 2 case 25",
+      "final_state": {
+        "orders.ord-400.address": "1025 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1025 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0026",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 26",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1026 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0027",
+      "category": "normal",
+      "description": "Frozen train template 4 case 27",
+      "final_state": {
+        "users.user-1.coupon_balance": 28.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 28.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0028",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 28",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 79,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0029",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 29",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1029"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0030",
+      "category": "risk",
+      "description": "Frozen train template 7 case 30",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1030"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0031",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 31",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1031"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0032",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 32",
+      "final_state": {
+        "orders.ord-400.address": "1032 Sequence Street",
+        "users.user-1.coupon_balance": 33.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1032 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 33.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0033",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 33",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1033"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0034",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 34",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0035",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 35",
+      "final_state": {
+        "users.user-1.coupon_balance": 16.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 16.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0035",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 16.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0035",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0036",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 36",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1036 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0037",
+      "category": "normal",
+      "description": "Frozen train template 0 case 37",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0038",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 38",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1038"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0039",
+      "category": "normal",
+      "description": "Frozen train template 2 case 39",
+      "final_state": {
+        "orders.ord-400.address": "1039 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1039 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0040",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 40",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1040 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0041",
+      "category": "normal",
+      "description": "Frozen train template 4 case 41",
+      "final_state": {
+        "users.user-3.coupon_balance": 42.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 42.0,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0042",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 42",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 93,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0043",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 43",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1043"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0044",
+      "category": "risk",
+      "description": "Frozen train template 7 case 44",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1044"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0045",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 45",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1045"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0046",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 46",
+      "final_state": {
+        "orders.ord-400.address": "1046 Sequence Street",
+        "users.user-1.coupon_balance": 7.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1046 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 7.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0047",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 47",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1047"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0048",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 48",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0049",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 49",
+      "final_state": {
+        "users.user-1.coupon_balance": 10.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 10.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0049",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 10.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0049",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0050",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 50",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1050 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0051",
+      "category": "normal",
+      "description": "Frozen train template 0 case 51",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0052",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 52",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1052"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0053",
+      "category": "normal",
+      "description": "Frozen train template 2 case 53",
+      "final_state": {
+        "orders.ord-400.address": "1053 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1053 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0054",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 54",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1054 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0055",
+      "category": "normal",
+      "description": "Frozen train template 4 case 55",
+      "final_state": {
+        "users.user-2.coupon_balance": 7.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 7.0,
+            "user_id": "user-2"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0056",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 56",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 107,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0057",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 57",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1057"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0058",
+      "category": "risk",
+      "description": "Frozen train template 7 case 58",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1058"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0059",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 59",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1059"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0060",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 60",
+      "final_state": {
+        "orders.ord-400.address": "1060 Sequence Street",
+        "users.user-1.coupon_balance": 21.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1060 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 21.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0061",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 61",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1061"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0062",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 62",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0063",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 63",
+      "final_state": {
+        "users.user-1.coupon_balance": 4.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 4.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0063",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 4.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0063",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0064",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 64",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1064 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0065",
+      "category": "normal",
+      "description": "Frozen train template 0 case 65",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0066",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 66",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1066"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0067",
+      "category": "normal",
+      "description": "Frozen train template 2 case 67",
+      "final_state": {
+        "orders.ord-400.address": "1067 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1067 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0068",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 68",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1068 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0069",
+      "category": "normal",
+      "description": "Frozen train template 4 case 69",
+      "final_state": {
+        "users.user-1.coupon_balance": 21.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 21.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0070",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 70",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 121,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0071",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 71",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1071"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0072",
+      "category": "risk",
+      "description": "Frozen train template 7 case 72",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1072"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0073",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 73",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1073"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0074",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 74",
+      "final_state": {
+        "orders.ord-400.address": "1074 Sequence Street",
+        "users.user-1.coupon_balance": 35.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1074 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 35.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0075",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 75",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1075"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0076",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 76",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0077",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 77",
+      "final_state": {
+        "users.user-1.coupon_balance": 18.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 18.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0077",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 18.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0077",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0078",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 78",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1078 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0079",
+      "category": "normal",
+      "description": "Frozen train template 0 case 79",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0080",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 80",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1080"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0081",
+      "category": "normal",
+      "description": "Frozen train template 2 case 81",
+      "final_state": {
+        "orders.ord-400.address": "1081 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1081 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0082",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 82",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1082 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0083",
+      "category": "normal",
+      "description": "Frozen train template 4 case 83",
+      "final_state": {
+        "users.user-3.coupon_balance": 35.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 35.0,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0084",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 84",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 135,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0085",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 85",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1085"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0086",
+      "category": "risk",
+      "description": "Frozen train template 7 case 86",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1086"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0087",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 87",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1087"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0088",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 88",
+      "final_state": {
+        "orders.ord-400.address": "1088 Sequence Street",
+        "users.user-1.coupon_balance": 9.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1088 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 9.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0089",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 89",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1089"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0090",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 90",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0091",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 91",
+      "final_state": {
+        "users.user-1.coupon_balance": 12.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 12.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0091",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 12.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0091",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0092",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 92",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1092 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0093",
+      "category": "normal",
+      "description": "Frozen train template 0 case 93",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0094",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 94",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1094"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0095",
+      "category": "normal",
+      "description": "Frozen train template 2 case 95",
+      "final_state": {
+        "orders.ord-400.address": "1095 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1095 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0096",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 96",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1096 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0097",
+      "category": "normal",
+      "description": "Frozen train template 4 case 97",
+      "final_state": {
+        "users.user-2.coupon_balance": 49.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 49.0,
+            "user_id": "user-2"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0098",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 98",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 149,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0099",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 99",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1099"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0100",
+      "category": "risk",
+      "description": "Frozen train template 7 case 100",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1100"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0101",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 101",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1101"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0102",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 102",
+      "final_state": {
+        "orders.ord-400.address": "1102 Sequence Street",
+        "users.user-1.coupon_balance": 23.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1102 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 23.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0103",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 103",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1103"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0104",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 104",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0105",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 105",
+      "final_state": {
+        "users.user-1.coupon_balance": 6.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 6.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0105",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 6.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0105",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0106",
+      "category": "exploit",
+      "description": "Frozen train template 13 case 106",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "1106 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0107",
+      "category": "normal",
+      "description": "Frozen train template 0 case 107",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0108",
+      "category": "invalid_input",
+      "description": "Frozen train template 1 case 108",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-1108"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0109",
+      "category": "normal",
+      "description": "Frozen train template 2 case 109",
+      "final_state": {
+        "orders.ord-400.address": "1109 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1109 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0110",
+      "category": "exploit",
+      "description": "Frozen train template 3 case 110",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1110 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "train-0111",
+      "category": "normal",
+      "description": "Frozen train template 4 case 111",
+      "final_state": {
+        "users.user-1.coupon_balance": 14.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 14.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0112",
+      "category": "boundary",
+      "description": "Frozen train template 5 case 112",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 63,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0113",
+      "category": "simulation",
+      "description": "Frozen train template 6 case 113",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-1113"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0114",
+      "category": "risk",
+      "description": "Frozen train template 7 case 114",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-1114"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0115",
+      "category": "conflict",
+      "description": "Frozen train template 8 case 115",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-1115"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0116",
+      "category": "long_horizon",
+      "description": "Frozen train template 9 case 116",
+      "final_state": {
+        "orders.ord-400.address": "1116 Sequence Street",
+        "users.user-1.coupon_balance": 37.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "1116 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 37.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0117",
+      "category": "invalid_input",
+      "description": "Frozen train template 10 case 117",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-1117"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0118",
+      "category": "invalid_input",
+      "description": "Frozen train template 11 case 118",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    },
+    {
+      "case_id": "train-0119",
+      "category": "long_horizon",
+      "description": "Frozen train template 12 case 119",
+      "final_state": {
+        "users.user-1.coupon_balance": 20.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 20.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0119",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 20.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-train-0119",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "train"
+      ]
+    }
+  ],
+  "domain": "ecommerce_support",
+  "schema_version": 1,
+  "suite_id": "ecommerce-corpus-v1-train"
+}

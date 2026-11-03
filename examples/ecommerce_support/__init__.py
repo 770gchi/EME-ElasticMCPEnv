@@ -1,0 +1,1 @@
+"""Ecommerce support example domain."""

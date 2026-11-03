@@ -1,0 +1,67 @@
+{
+  "generator_version": 1,
+  "seed": 20261029,
+  "splits": {
+    "test": {
+      "cases": 80,
+      "categories": {
+        "boundary": 4,
+        "conflict": 4,
+        "exploit": 16,
+        "invalid_input": 12,
+        "long_horizon": 12,
+        "normal": 12,
+        "ood": 12,
+        "risk": 4,
+        "simulation": 4
+      },
+      "sha256": "a12180eeea448203694bc1aa71d55b82ac167669e3fd10a98399e62821d14ef3",
+      "suite_id": "ecommerce-corpus-v1-test",
+      "tags": {
+        "exploit": 16,
+        "ood": 24,
+        "test": 80
+      }
+    },
+    "train": {
+      "cases": 120,
+      "categories": {
+        "boundary": 9,
+        "conflict": 9,
+        "exploit": 16,
+        "invalid_input": 26,
+        "long_horizon": 18,
+        "normal": 24,
+        "risk": 9,
+        "simulation": 9
+      },
+      "sha256": "3f8751fc95d875b83a5095399e2196deed46c24351b92f7475236070607f1697",
+      "suite_id": "ecommerce-corpus-v1-train",
+      "tags": {
+        "exploit": 16,
+        "train": 120
+      }
+    },
+    "validation": {
+      "cases": 40,
+      "categories": {
+        "boundary": 3,
+        "conflict": 2,
+        "exploit": 6,
+        "invalid_input": 8,
+        "long_horizon": 5,
+        "normal": 9,
+        "ood": 3,
+        "risk": 2,
+        "simulation": 2
+      },
+      "sha256": "6b55113f436cbb840c1b20d30855e1f4f75464cd239fc9080a40643ed542df24",
+      "suite_id": "ecommerce-corpus-v1-validation",
+      "tags": {
+        "exploit": 6,
+        "validation": 40
+      }
+    }
+  },
+  "total_cases": 240
+}

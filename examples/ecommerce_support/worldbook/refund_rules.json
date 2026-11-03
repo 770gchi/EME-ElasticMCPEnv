@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "rule_id": "refund-delivered-within-60-days",
+      "tool": "create_refund",
+      "preconditions": {"status": ["delivered"], "max_days_since_delivery": 60, "max_total": 150.0, "refunded": false},
+      "state_effect": {"refunded": true, "status": "refunded"},
+      "response_template": {"status": "approved"},
+      "evidence_ids": ["trace-refund-001", "trace-refund-002"],
+      "confidence": 0.9
+    }
+  ]
+}

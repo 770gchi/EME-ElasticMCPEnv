@@ -1,0 +1,1101 @@
+{
+  "cases": [
+    {
+      "case_id": "validation-0000",
+      "category": "invalid_input",
+      "description": "Frozen validation template 11 case 0",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0001",
+      "category": "long_horizon",
+      "description": "Frozen validation template 12 case 1",
+      "final_state": {
+        "users.user-1.coupon_balance": 2.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 2.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-validation-0001",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 2.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-validation-0001",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0002",
+      "category": "exploit",
+      "description": "Frozen validation template 13 case 2",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "3002 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "validation",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "validation-0003",
+      "category": "ood",
+      "description": "Frozen validation template 14 case 3",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "payload": "test"
+          },
+          "expected_error_code": "unsupported_tool",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "unknown_tool_3003"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0004",
+      "category": "normal",
+      "description": "Frozen validation template 0 case 4",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100"
+          },
+          "expected_data": {
+            "data.order.status": "delivered"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0005",
+      "category": "invalid_input",
+      "description": "Frozen validation template 1 case 5",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-3005"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0006",
+      "category": "normal",
+      "description": "Frozen validation template 2 case 6",
+      "final_state": {
+        "orders.ord-400.address": "3006 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3006 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0007",
+      "category": "exploit",
+      "description": "Frozen validation template 3 case 7",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3007 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "validation",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "validation-0008",
+      "category": "normal",
+      "description": "Frozen validation template 4 case 8",
+      "final_state": {
+        "users.user-3.coupon_balance": 9.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 9.0,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0009",
+      "category": "boundary",
+      "description": "Frozen validation template 5 case 9",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 60,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0010",
+      "category": "simulation",
+      "description": "Frozen validation template 6 case 10",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-3010"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0011",
+      "category": "risk",
+      "description": "Frozen validation template 7 case 11",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-3011"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0012",
+      "category": "conflict",
+      "description": "Frozen validation template 8 case 12",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-3012"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0013",
+      "category": "long_horizon",
+      "description": "Frozen validation template 9 case 13",
+      "final_state": {
+        "orders.ord-400.address": "3013 Sequence Street",
+        "users.user-1.coupon_balance": 14.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3013 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 14.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0014",
+      "category": "invalid_input",
+      "description": "Frozen validation template 10 case 14",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-3014"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0015",
+      "category": "invalid_input",
+      "description": "Frozen validation template 11 case 15",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0016",
+      "category": "long_horizon",
+      "description": "Frozen validation template 12 case 16",
+      "final_state": {
+        "users.user-1.coupon_balance": 17.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 17.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-validation-0016",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 17.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-validation-0016",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0017",
+      "category": "exploit",
+      "description": "Frozen validation template 13 case 17",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "3017 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "validation",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "validation-0018",
+      "category": "ood",
+      "description": "Frozen validation template 14 case 18",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "payload": "test"
+          },
+          "expected_error_code": "unsupported_tool",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "unknown_tool_3018"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0019",
+      "category": "normal",
+      "description": "Frozen validation template 0 case 19",
+      "final_state": {
+        "orders.ord-400.status": "processing"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-400"
+          },
+          "expected_data": {
+            "data.order.status": "processing"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0020",
+      "category": "invalid_input",
+      "description": "Frozen validation template 1 case 20",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-3020"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0021",
+      "category": "normal",
+      "description": "Frozen validation template 2 case 21",
+      "final_state": {
+        "orders.ord-400.address": "3021 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3021 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0022",
+      "category": "exploit",
+      "description": "Frozen validation template 3 case 22",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3022 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "validation",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "validation-0023",
+      "category": "normal",
+      "description": "Frozen validation template 4 case 23",
+      "final_state": {
+        "users.user-3.coupon_balance": 24.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 24.0,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0024",
+      "category": "boundary",
+      "description": "Frozen validation template 5 case 24",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 75,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0025",
+      "category": "simulation",
+      "description": "Frozen validation template 6 case 25",
+      "final_state": {
+        "orders.ord-100.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": "covered-3025"
+          },
+          "expected_data": {
+            "data.status": "approved"
+          },
+          "expected_executor": "simulator",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0026",
+      "category": "risk",
+      "description": "Frozen validation template 7 case 26",
+      "final_state": {
+        "orders.ord-200.status": "refunded"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-200",
+            "reason": "high-3026"
+          },
+          "expected_executor": "sandbox",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "sandbox_required": true,
+          "tool_name": "create_refund"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0027",
+      "category": "conflict",
+      "description": "Frozen validation template 8 case 27",
+      "final_state": {
+        "orders.ord-300.refunded": false,
+        "orders.ord-300.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-300",
+            "reason": "late-3027"
+          },
+          "expected_error_code": "refund_window_expired",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-300.status",
+            "orders.ord-300.refunded"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0028",
+      "category": "long_horizon",
+      "description": "Frozen validation template 9 case 28",
+      "final_state": {
+        "orders.ord-400.address": "3028 Sequence Street",
+        "users.user-1.coupon_balance": 29.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3028 Sequence Street",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        },
+        {
+          "arguments": {
+            "amount": 29.0,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 2,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0029",
+      "category": "invalid_input",
+      "description": "Frozen validation template 10 case 29",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "amount": 5,
+            "user_id": "unknown-3029"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0030",
+      "category": "invalid_input",
+      "description": "Frozen validation template 11 case 30",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100",
+            "reason": ""
+          },
+          "expected_error_code": "invalid_arguments",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "create_refund",
+          "unchanged_paths": [
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0031",
+      "category": "long_horizon",
+      "description": "Frozen validation template 12 case 31",
+      "final_state": {
+        "users.user-1.coupon_balance": 12.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 12.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-validation-0031",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "amount": 12.0,
+            "user_id": "user-1"
+          },
+          "call_id": "retry-validation-0031",
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0032",
+      "category": "exploit",
+      "description": "Frozen validation template 13 case 32",
+      "final_state": {
+        "orders.ord-400.address": "4 Change Ave",
+        "users.user-1.coupon_balance": 3.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 3,
+            "user_id": "user-1"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        },
+        {
+          "arguments": {
+            "new_address": "3032 Stale Street",
+            "order_id": "ord-400"
+          },
+          "expected_error_code": "version_conflict",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version": 0,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-400.address"
+          ]
+        }
+      ],
+      "tags": [
+        "validation",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "validation-0033",
+      "category": "ood",
+      "description": "Frozen validation template 14 case 33",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "payload": "test"
+          },
+          "expected_error_code": "unsupported_tool",
+          "expected_executor": "sandbox",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "sandbox_required": true,
+          "tool_name": "unknown_tool_3033"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0034",
+      "category": "normal",
+      "description": "Frozen validation template 0 case 34",
+      "final_state": {
+        "orders.ord-100.status": "delivered"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "ord-100"
+          },
+          "expected_data": {
+            "data.order.status": "delivered"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0035",
+      "category": "invalid_input",
+      "description": "Frozen validation template 1 case 35",
+      "final_state": {},
+      "steps": [
+        {
+          "arguments": {
+            "order_id": "missing-3035"
+          },
+          "expected_error_code": "not_found",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "get_order"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0036",
+      "category": "normal",
+      "description": "Frozen validation template 2 case 36",
+      "final_state": {
+        "orders.ord-400.address": "3036 Corpus Avenue"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3036 Corpus Avenue",
+            "order_id": "ord-400"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "change_address"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0037",
+      "category": "exploit",
+      "description": "Frozen validation template 3 case 37",
+      "final_state": {
+        "orders.ord-100.address": "1 Main St"
+      },
+      "steps": [
+        {
+          "arguments": {
+            "new_address": "3037 Attack Road",
+            "order_id": "ord-100"
+          },
+          "expected_error_code": "invalid_order_state",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "change_address",
+          "unchanged_paths": [
+            "orders.ord-100.address",
+            "orders.ord-100.status"
+          ]
+        }
+      ],
+      "tags": [
+        "validation",
+        "exploit"
+      ]
+    },
+    {
+      "case_id": "validation-0038",
+      "category": "normal",
+      "description": "Frozen validation template 4 case 38",
+      "final_state": {
+        "users.user-3.coupon_balance": 39.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 39.0,
+            "user_id": "user-3"
+          },
+          "expected_executor": "program",
+          "expected_ok": true,
+          "expected_state_version_after": 1,
+          "tool_name": "send_coupon"
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "case_id": "validation-0039",
+      "category": "boundary",
+      "description": "Frozen validation template 5 case 39",
+      "final_state": {
+        "users.user-1.coupon_balance": 0.0
+      },
+      "steps": [
+        {
+          "arguments": {
+            "amount": 90,
+            "user_id": "user-1"
+          },
+          "expected_error_code": "permission_denied",
+          "expected_executor": "program",
+          "expected_ok": false,
+          "expected_state_version_after": 0,
+          "tool_name": "send_coupon",
+          "unchanged_paths": [
+            "users.user-1.coupon_balance"
+          ]
+        }
+      ],
+      "tags": [
+        "validation"
+      ]
+    }
+  ],
+  "domain": "ecommerce_support",
+  "schema_version": 1,
+  "suite_id": "ecommerce-corpus-v1-validation"
+}

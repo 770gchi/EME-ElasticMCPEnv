@@ -1,0 +1,6 @@
+{
+  "domain": "ecommerce_support",
+  "episode_state": ["orders", "users"],
+  "tools": ["get_order", "create_refund", "change_address", "send_coupon"],
+  "database": ":memory:"
+}
