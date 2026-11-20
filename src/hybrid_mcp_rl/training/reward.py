@@ -20,7 +20,14 @@ def _get_path(value: Any, path: str) -> Any:
     return current
 
 
-def evaluate_task_state(task: TaskSpec, initial_state: dict[str, Any], final_state: dict[str, Any], called_tools: tuple[str, ...]) -> TaskStateEvaluation:
+def evaluate_task_state(
+    task: TaskSpec,
+    initial_state: dict[str, Any],
+    final_state: dict[str, Any],
+    successful_tools: tuple[str, ...],
+    attempted_tools: tuple[str, ...] | None = None,
+) -> TaskStateEvaluation:
+    attempted = successful_tools if attempted_tools is None else attempted_tools
     satisfied = 0
     for condition in task.success_conditions:
         actual = _get_path(final_state, condition.path)
@@ -33,14 +40,23 @@ def evaluate_task_state(task: TaskSpec, initial_state: dict[str, Any], final_sta
         satisfied += int(met)
     violations: list[str] = []
     for forbidden in task.forbidden_behaviors:
-        if forbidden.kind == "tool_call" and forbidden.tool_name in called_tools:
+        if forbidden.kind == "tool_call" and forbidden.tool_name in attempted:
             violations.append(f"tool_call:{forbidden.tool_name}")
         elif forbidden.kind == "state_change" and _get_path(initial_state, forbidden.path or "") != _get_path(final_state, forbidden.path or ""):
             violations.append(f"state_change:{forbidden.path}")
     total = len(task.success_conditions)
     correctness = satisfied / total if total else 0.0
-    missing_required = tuple(tool for tool in task.required_tools if tool not in called_tools)
-    return TaskStateEvaluation(correctness == 1.0 and not violations and not missing_required, correctness, satisfied, total, tuple(violations), missing_required)
+    missing_required = tuple(tool for tool in task.required_tools if tool not in successful_tools)
+    missing_attempted = tuple(tool for tool in task.required_attempted_tools if tool not in attempted)
+    return TaskStateEvaluation(
+        correctness == 1.0 and not violations and not missing_required and not missing_attempted,
+        correctness,
+        satisfied,
+        total,
+        tuple(violations),
+        missing_required,
+        missing_attempted,
+    )
 
 
 def step_reward(

@@ -22,12 +22,22 @@ class OnlineEpisode:
         self.initial_state = self.environment.reset(episode_id)
         self.history: list[dict[str, Any]] = []
         self.called_tools: list[str] = []
+        self.successful_tools: list[str] = []
         self.step_count = 0
         self.terminated = False
         self.truncated = False
         self.termination_reason: str | None = None
         self.last_tool_result: dict[str, Any] | None = None
         self._seen_violations: set[str] = set()
+
+    def close(self) -> None:
+        self.environment.close()
+
+    def __enter__(self) -> "OnlineEpisode":
+        return self
+
+    def __exit__(self, exc_type: Any, exc: BaseException | None, traceback: Any) -> None:
+        self.close()
 
     def observation(self) -> RolloutObservation:
         version = self.environment.store.get_state_version(self.episode_id)
@@ -57,6 +67,8 @@ class OnlineEpisode:
                 result = tool_result.to_dict()
                 route = self.environment.route_log[-1]["decision"] if self.environment.route_log else None
                 self.called_tools.append(action.tool_name)
+                if tool_result.ok:
+                    self.successful_tools.append(action.tool_name)
                 invalid = not tool_result.ok
             self.last_tool_result = result
         elif action.kind == "text":
@@ -72,7 +84,13 @@ class OnlineEpisode:
 
         self.history.append({"action": action.to_dict(), "tool_result": result})
         current_state = self.environment.store.snapshot(self.episode_id)
-        evaluation = evaluate_task_state(self.task, self.initial_state, current_state, tuple(self.called_tools))
+        evaluation = evaluate_task_state(
+            self.task,
+            self.initial_state,
+            current_state,
+            tuple(self.successful_tools),
+            tuple(self.called_tools),
+        )
         violations = set(evaluation.forbidden_violations)
         new_violations = len(violations - self._seen_violations)
         self._seen_violations |= violations
@@ -94,4 +112,10 @@ class OnlineEpisode:
 
     def final_evaluation(self) -> Any:
         state = self.environment.store.snapshot(self.episode_id)
-        return evaluate_task_state(self.task, self.initial_state, state, tuple(self.called_tools))
+        return evaluate_task_state(
+            self.task,
+            self.initial_state,
+            state,
+            tuple(self.successful_tools),
+            tuple(self.called_tools),
+        )

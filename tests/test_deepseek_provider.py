@@ -7,6 +7,7 @@ import pytest
 
 from hybrid_mcp_rl.data_generation import (
     DeepSeekProvider,
+    FileCachedProvider,
     GenerationRequest,
     OpenAICompatibleSettings,
     ProviderError,
@@ -123,3 +124,35 @@ def test_private_local_environment_writer_is_atomic_ignored_style_and_mode_600(t
 
     with pytest.raises(ValueError, match="start with sk-"):
         write_local_environment("wrong", tmp_path / "bad.env")
+
+
+def test_file_cached_provider_reuses_complete_request_without_second_call(tmp_path):
+    from hybrid_mcp_rl.data_generation import MockTextProvider
+
+    upstream = MockTextProvider(['{"status":"ok"}'])
+    cached = FileCachedProvider(upstream, tmp_path / "cache")
+    request = GenerationRequest("same prompt", model="model", temperature=0.1, max_tokens=20)
+
+    first = cached.generate(request)
+    second = cached.generate(request)
+
+    assert first.text == second.text
+    assert first.cache_hit is False
+    assert second.cache_hit is True
+    assert len(upstream.requests) == 1
+    files = list((tmp_path / "cache").glob("*.json"))
+    assert len(files) == 1
+    assert "secret" not in files[0].read_text()
+
+
+def test_file_cache_key_includes_generation_parameters(tmp_path):
+    from hybrid_mcp_rl.data_generation import MockTextProvider
+
+    upstream = MockTextProvider(['{"n":1}', '{"n":2}'])
+    cached = FileCachedProvider(upstream, tmp_path / "cache")
+
+    cached.generate(GenerationRequest("prompt", temperature=0.0))
+    cached.generate(GenerationRequest("prompt", temperature=0.5))
+
+    assert len(upstream.requests) == 2
+    assert len(list((tmp_path / "cache").glob("*.json"))) == 2

@@ -16,7 +16,7 @@ from hybrid_mcp_rl.common.config import load_config
 from hybrid_mcp_rl.common.models import RouteDecision, ToolCall, ToolResult
 from hybrid_mcp_rl.envs.program import ProgramExecutor
 from hybrid_mcp_rl.envs.store import EpisodeStore
-from hybrid_mcp_rl.router.router import HybridRouter
+from hybrid_mcp_rl.router.router import ExecutorResolver
 from hybrid_mcp_rl.worldbook.simulator import WorldbookSimulator
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +43,7 @@ class HybridEnvironment:
         self.calibration = CalibrationLogger(calibration_path)
         self.program = ProgramExecutor(self.store)
         self.simulator = WorldbookSimulator(self.store, worldbook_path or PROJECT_ROOT / "examples/ecommerce_support/worldbook/refund_rules.json", float(config["simulator_min_confidence"]))
-        self.router = HybridRouter(
+        self.executor_resolver = ExecutorResolver(
             self.store,
             self.program,
             self.simulator,
@@ -51,6 +51,7 @@ class HybridEnvironment:
             strategy=router_strategy,
             calibration_records=lambda: self.calibration.records,
         )
+        self.router = self.executor_resolver  # compatibility alias
         self.sandbox = ReferenceSandbox(
             self.store,
             adapter=sandbox_adapter,
@@ -63,6 +64,15 @@ class HybridEnvironment:
 
     def reset(self, episode_id: str) -> dict[str, Any]:
         return self.store.reset(episode_id)
+
+    def close(self) -> None:
+        self.store.close()
+
+    def __enter__(self) -> "HybridEnvironment":
+        return self
+
+    def __exit__(self, exc_type: Any, exc: BaseException | None, traceback: Any) -> None:
+        self.close()
 
     def step(self, call: ToolCall) -> ToolResult:
         call.call_id = call.call_id or str(uuid4())
@@ -109,7 +119,7 @@ class HybridEnvironment:
                     call_id=call.call_id,
                 )
             else:
-                decision, candidate = self.router.decide(call)
+                decision, candidate = self.executor_resolver.decide(call)
                 if decision.selected == "program":
                     result = self.program.execute(call)
                 elif decision.selected == "simulator":
@@ -148,7 +158,7 @@ class HybridEnvironment:
                 versions=CalibrationVersions(
                     environment_schema=1,
                     state_schema=self.store.schema_version,
-                    router=f"{self.router.version}:{self.router.strategy.name}",
+                    router=f"{self.executor_resolver.version}:{self.executor_resolver.strategy.name}",
                     worldbook=f"{self.simulator.worldbook_version}:{self.simulator.worldbook_hash[:12]}",
                     sandbox_adapter=self.sandbox.adapter.name,
                     sandbox_adapter_version=self.sandbox.adapter.version,
@@ -185,6 +195,7 @@ class HybridEnvironment:
             "state_schema_version": self.store.schema_version,
             "executors": {name: executor.capabilities().to_dict() for name, executor in self.executors.items()},
             "health": {name: executor.health().to_dict() for name, executor in self.executors.items()},
-            "router": {"version": self.router.version, "strategy": self.router.strategy.name},
+            "executor_resolver": {"version": self.executor_resolver.version, "strategy": self.executor_resolver.strategy.name},
+            "router": {"version": self.executor_resolver.version, "strategy": self.executor_resolver.strategy.name},
         }
 

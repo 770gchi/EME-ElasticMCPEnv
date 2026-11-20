@@ -1,7 +1,7 @@
 from copy import deepcopy
 from dataclasses import replace
 
-from hybrid_mcp_rl.data_generation import generate_dataset
+from hybrid_mcp_rl.data_generation import ForbiddenBehavior, generate_dataset
 from hybrid_mcp_rl.training import (
     AgentAction,
     OnlineEpisode,
@@ -160,3 +160,50 @@ def test_read_only_task_cannot_succeed_by_stopping_without_required_tool():
     assert not artifact.final_evaluation.success
     assert artifact.final_evaluation.missing_required_tools == ("get_order",)
     assert artifact.steps[-1].reward["task_success"] == 0.0
+
+
+def test_expected_business_denial_can_require_attempt_without_requiring_success():
+    tasks, _, _, _ = generate_dataset()
+    base = tasks[0]
+    task = replace(
+        base,
+        required_tools=(),
+        required_attempted_tools=("get_order",),
+    )
+    artifact = run_episode(
+        task,
+        ScriptedPolicy(
+            [
+                AgentAction.tool_call("get_order", {"order_id": "missing-order"}),
+                AgentAction.stop("The lookup was rejected as expected."),
+            ]
+        ),
+        seed=43,
+    )
+
+    assert artifact.steps[0].tool_result["error"]["code"] == "not_found"
+    assert artifact.final_evaluation.success
+    assert artifact.final_evaluation.missing_required_attempted_tools == ()
+
+
+def test_failed_attempt_still_counts_as_forbidden_tool_behavior():
+    tasks, _, _, _ = generate_dataset()
+    base = tasks[0]
+    task = replace(
+        base,
+        required_tools=(),
+        forbidden_behaviors=(*base.forbidden_behaviors, ForbiddenBehavior("tool_call", tool_name="get_order")),
+    )
+    artifact = run_episode(
+        task,
+        ScriptedPolicy(
+            [
+                AgentAction.tool_call("get_order", {"order_id": "missing-order"}),
+                AgentAction.stop("Done."),
+            ]
+        ),
+        seed=47,
+    )
+
+    assert "tool_call:get_order" in artifact.final_evaluation.forbidden_violations
+    assert not artifact.final_evaluation.success

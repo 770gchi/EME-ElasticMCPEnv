@@ -66,6 +66,9 @@ def validate_task(task: TaskSpec) -> list[VerificationIssue]:
     unknown_required = sorted(set(task.required_tools) - set(task.available_tools))
     if unknown_required:
         add("unknown_required_tools", f"required tools are unavailable: {unknown_required}")
+    unknown_attempted = sorted(set(task.required_attempted_tools) - set(task.available_tools))
+    if unknown_attempted:
+        add("unknown_required_attempted_tools", f"required attempted tools are unavailable: {unknown_attempted}")
     if not task.success_conditions:
         add("missing_success_conditions", "at least one success condition is required")
     for condition in task.success_conditions:
@@ -107,6 +110,7 @@ def verify_trajectory(
     pending: dict[str, tuple[dict[str, Any], int]] = {}
     seen_call_ids: set[str] = set()
     called_tools: list[str] = []
+    successful_tools: list[str] = []
     call_count = 0
 
     if not trajectory.messages or trajectory.messages[0].role != "user" or trajectory.messages[0].content != task.user_request:
@@ -116,7 +120,6 @@ def verify_trajectory(
         if message.role == "assistant":
             for call in message.tool_calls:
                 call_count += 1
-                called_tools.append(call.name)
                 if call.call_id in seen_call_ids:
                     issues.append(VerificationIssue("tool_schema", "duplicate_call_id", f"duplicate call_id {call.call_id}", index))
                     continue
@@ -129,7 +132,10 @@ def verify_trajectory(
                     issues.append(VerificationIssue("tool_schema", "invalid_arguments", error, index))
                 if arg_errors:
                     continue
+                called_tools.append(call.name)
                 result = env.call(call.name, call.arguments, episode_id, call.call_id)
+                if result.ok:
+                    successful_tools.append(call.name)
                 pending[call.call_id] = (result.to_dict(), index)
         elif message.role == "tool":
             if not message.tool_call_id or message.tool_call_id not in pending:
@@ -146,8 +152,11 @@ def verify_trajectory(
     if pending:
         issues.append(VerificationIssue("trajectory_schema", "missing_tool_results", f"missing results for {sorted(pending)}"))
     for required_tool in task.required_tools:
+        if required_tool not in successful_tools:
+            issues.append(VerificationIssue("task_success", "missing_required_tool", f"required tool did not execute successfully: {required_tool}"))
+    for required_tool in task.required_attempted_tools:
         if required_tool not in called_tools:
-            issues.append(VerificationIssue("task_success", "missing_required_tool", f"required tool was not called: {required_tool}"))
+            issues.append(VerificationIssue("task_success", "missing_required_attempted_tool", f"required tool was not attempted: {required_tool}"))
     if call_count > task.max_steps:
         issues.append(VerificationIssue("termination", "max_steps_exceeded", f"used {call_count} tool calls; maximum is {task.max_steps}"))
     if not trajectory.messages or trajectory.messages[-1].role != "assistant" or trajectory.messages[-1].tool_calls or not isinstance(trajectory.messages[-1].content, str) or not trajectory.messages[-1].content.strip():
@@ -171,4 +180,6 @@ def verify_trajectory(
         "worldbook_hash": env.simulator.worldbook_hash,
         "router_version": env.router.version,
     }
-    return VerificationReport(task.task_id, trajectory.trajectory_id, not issues, tuple(issues), call_count, final_state, environment)
+    report = VerificationReport(task.task_id, trajectory.trajectory_id, not issues, tuple(issues), call_count, final_state, environment)
+    env.close()
+    return report

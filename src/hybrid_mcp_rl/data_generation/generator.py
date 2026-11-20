@@ -147,12 +147,14 @@ def build_oracle_trajectory(task: TaskSpec, calls: tuple[tuple[str, dict[str, An
         result = env.call(name, arguments, episode_id, call_id)
         messages.append(TrajectoryMessage("tool", result.to_dict(), tool_call_id=call_id, name=name))
     messages.append(TrajectoryMessage("assistant", "The requested operation has been completed and verified."))
-    return Trajectory(
+    trajectory = Trajectory(
         trajectory_id=f"trajectory:{task.task_id}",
         task_id=task.task_id,
         messages=tuple(messages),
         generator={"provider": "deterministic", "model": None, "prompt_version": "oracle-v1", "temperature": 0.0, "seed": task.lineage.seed, "estimated_cost": 0.0},
     )
+    env.close()
+    return trajectory
 
 
 def _tokens(text: str) -> set[str]:

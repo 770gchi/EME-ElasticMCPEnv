@@ -17,6 +17,8 @@ class SandboxAdapter(Protocol):
 
     def supports(self, call: ToolCall) -> bool: ...
 
+    def is_retry_safe(self, call: ToolCall) -> bool: ...
+
     def execute(self, call: ToolCall) -> ToolResult: ...
 
     def health(self) -> ExecutorHealth: ...
@@ -34,6 +36,11 @@ class LocalReferenceAdapter:
 
     def supports(self, call: ToolCall) -> bool:
         return call.tool_name == "create_refund"
+
+    def is_retry_safe(self, call: ToolCall) -> bool:
+        # The local mutation is transactional, but create_refund itself is not a
+        # replay API inside one execute attempt. It therefore needs no retry.
+        return False
 
     def health(self) -> ExecutorHealth:
         return ExecutorHealth(True, "Local reference policy available")

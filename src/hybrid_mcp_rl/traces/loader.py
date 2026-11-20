@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -56,4 +58,29 @@ def load_jsonl(path: str | Path) -> list[EpisodeTrace]:
             for event in events:
                 grouped[event.episode_id].append(event)
     return [EpisodeTrace(episode_id, tuple(sorted(events, key=lambda event: event.sequence))) for episode_id, events in sorted(grouped.items())]
+
+
+def write_jsonl(traces: list[EpisodeTrace], path: str | Path) -> Path:
+    """Atomically write canonical events in deterministic episode/sequence order."""
+
+    destination = Path(path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    lines = []
+    for trace in sorted(traces, key=lambda item: item.episode_id):
+        for event in sorted(trace.events, key=lambda item: item.sequence):
+            lines.append(json.dumps(event.to_dict(), sort_keys=True, ensure_ascii=False) + "\n")
+    descriptor, temporary = tempfile.mkstemp(prefix=f".{destination.name}.", dir=destination.parent, text=True)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.writelines(lines)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, destination)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except FileNotFoundError:
+            pass
+        raise
+    return destination
 

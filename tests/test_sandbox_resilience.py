@@ -1,5 +1,7 @@
+from concurrent.futures import ThreadPoolExecutor
+
 from hybrid_mcp_rl import HybridEnvironment
-from hybrid_mcp_rl.calibration.resilience import CircuitBreaker, RetryPolicy
+from hybrid_mcp_rl.calibration.resilience import CircuitBreaker, RetryPolicy, TransientSandboxError
 from hybrid_mcp_rl.calibration.sandbox import ReferenceSandbox
 from hybrid_mcp_rl.common.executors import ExecutorHealth
 from hybrid_mcp_rl.common.models import ToolCall, ToolResult, error_result
@@ -11,15 +13,19 @@ class FakeAdapter:
     version = "1"
     tools = ("create_refund",)
 
-    def __init__(self, outcomes):
+    def __init__(self, outcomes, *, retry_safe=False):
         self.outcomes = list(outcomes)
         self.calls = 0
+        self.retry_safe = retry_safe
 
     def supports(self, call):
         return call.tool_name in self.tools
 
     def health(self):
         return ExecutorHealth(True, "fake available")
+
+    def is_retry_safe(self, call):
+        return self.retry_safe and call.call_id is not None
 
     def execute(self, call):
         self.calls += 1
@@ -46,7 +52,7 @@ def call():
 
 
 def test_retry_recovers_from_adapter_exception_and_transient_result():
-    adapter = FakeAdapter([RuntimeError("offline"), transient, success])
+    adapter = FakeAdapter([TransientSandboxError("offline"), transient, success], retry_safe=True)
     sandbox = ReferenceSandbox(EpisodeStore(), adapter=adapter, retry_policy=RetryPolicy(max_attempts=3))
 
     result = sandbox.execute(call())
@@ -55,6 +61,17 @@ def test_retry_recovers_from_adapter_exception_and_transient_result():
     assert adapter.calls == 3
     assert "sandbox:attempts:3" in result.provenance
     assert sandbox.circuit_breaker.failures == 0
+
+
+def test_unknown_exception_and_unsafe_mutation_are_never_retried():
+    unknown = FakeAdapter([RuntimeError("bug"), success], retry_safe=True)
+    unknown_result = ReferenceSandbox(EpisodeStore(), adapter=unknown, retry_policy=RetryPolicy(max_attempts=3)).execute(call())
+    assert not unknown_result.ok and unknown.calls == 1
+
+    unsafe = FakeAdapter([transient, success])
+    unsafe_result = ReferenceSandbox(EpisodeStore(), adapter=unsafe, retry_policy=RetryPolicy(max_attempts=3)).execute(call())
+    assert not unsafe_result.ok and unsafe.calls == 1
+    assert "sandbox:attempts:1" in unsafe_result.provenance
 
 
 def test_business_policy_denial_is_never_retried():
@@ -86,6 +103,21 @@ def test_circuit_opens_and_half_open_success_recovers():
     assert recovered.ok
     assert breaker.state == "closed"
     assert sandbox.health().healthy
+
+
+def test_half_open_allows_exactly_one_concurrent_probe():
+    now = [100.0]
+    breaker = CircuitBreaker(failure_threshold=1, recovery_timeout=10, clock=lambda: now[0])
+    breaker.record_failure()
+    now[0] += 11
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        decisions = list(pool.map(lambda _: breaker.allow_request(), range(8)))
+
+    assert decisions.count(True) == 1
+    assert decisions.count(False) == 7
+    breaker.record_failure()
+    assert breaker.state == "open"
 
 
 def test_environment_accepts_replaceable_sandbox_adapter():

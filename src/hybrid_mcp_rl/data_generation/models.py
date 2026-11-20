@@ -75,11 +75,15 @@ class TaskSpec:
     max_steps: int
     lineage: TaskLineage
     required_tools: tuple[str, ...] = ()
+    required_attempted_tools: tuple[str, ...] = ()
     schema_version: int = TASK_SCHEMA_VERSION
     tags: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
-        return _json_compatible(asdict(self))
+        value = asdict(self)
+        if not self.required_attempted_tools:
+            value.pop("required_attempted_tools")
+        return _json_compatible(value)
 
     @classmethod
     def from_dict(cls, value: dict[str, Any]) -> "TaskSpec":
@@ -94,6 +98,7 @@ class TaskSpec:
             max_steps=value["max_steps"],
             lineage=TaskLineage.from_dict(value["lineage"]),
             required_tools=tuple(value.get("required_tools", ())),
+            required_attempted_tools=tuple(value.get("required_attempted_tools", ())),
             schema_version=value.get("schema_version", TASK_SCHEMA_VERSION),
             tags=tuple(value.get("tags", ())),
         )

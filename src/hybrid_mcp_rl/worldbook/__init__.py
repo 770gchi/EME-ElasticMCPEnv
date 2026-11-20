@@ -13,3 +13,6 @@ __all__ = [
     "proposal_from_record",
     "validate_proposal",
 ]
+from .induction import InducedWorldbook, InductionConfig, InductionExample, InductionPrediction
+
+__all__ = ["InducedWorldbook", "InductionConfig", "InductionExample", "InductionPrediction"]

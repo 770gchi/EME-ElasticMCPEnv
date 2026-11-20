@@ -96,3 +96,19 @@ def test_loader_reports_invalid_json_line(tmp_path):
     with pytest.raises(ValueError, match="line 1"):
         load_jsonl(path)
 
+
+def test_generic_external_state_is_valid_but_not_a_local_canonical_transition():
+    action = TraceEvent.action(event_id="a", episode_id="external", sequence=0, call_id="c", tool_name="lookup", arguments={})
+    observation = TraceEvent.observation(
+        event_id="o",
+        episode_id="external",
+        sequence=1,
+        observation=Observation("c", True, {"result": "ok"}, state_before={"external_records": {}}, state_after={"external_records": {}}),
+    )
+
+    report = validate_episode(EpisodeTrace("external", (action, observation)))
+
+    assert report.valid
+    with pytest.raises(ValueError, match="missing state collection"):
+        extract_transitions({"external_records": {}}, {"external_records": {}})
+

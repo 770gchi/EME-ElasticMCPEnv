@@ -12,6 +12,7 @@ from typing import Any, Callable
 from hybrid_mcp_rl.data_generation.models import TaskSpec
 
 from .episode import OnlineEpisode
+from .world_model_episode import WorldModelEpisode
 from .models import RewardConfig, RolloutArtifact, RolloutStep
 from .policies import Policy
 
@@ -50,7 +51,7 @@ def run_episode(task: TaskSpec, policy: Policy, *, seed: int, reward_config: Rew
         "task_lineage": task.to_dict()["lineage"],
     }
     status = "failed" if failure else "truncated" if episode.truncated else "completed"
-    return RolloutArtifact(
+    artifact = RolloutArtifact(
         run_id=run_id,
         task_id=task.task_id,
         episode_id=episode.episode_id,
@@ -64,6 +65,57 @@ def run_episode(task: TaskSpec, policy: Policy, *, seed: int, reward_config: Rew
         initial_state=episode.initial_state,
         final_state=final_state,
         environment=environment,
+        failure=failure,
+    )
+    episode.close()
+    return artifact
+
+
+def run_world_model_episode(
+    task: TaskSpec,
+    policy: Policy,
+    baseline: Any,
+    *,
+    seed: int,
+    reward_config: RewardConfig | None = None,
+) -> RolloutArtifact:
+    run_id = _run_id(task.task_id, f"{policy.name}:{baseline.name}", seed)
+    episode = WorldModelEpisode(task, baseline, seed=seed, episode_id=run_id, reward_config=reward_config)
+    steps: list[RolloutStep] = []
+    failure: dict[str, str] | None = None
+    try:
+        policy.reset(task, seed)
+        while not episode.terminated and not episode.truncated:
+            observation = episode.observation()
+            action = policy.act(observation)
+            next_observation, reward, result, route = episode.step(action)
+            steps.append(RolloutStep(len(steps), observation.to_dict(), action.to_dict(), result, route, reward.to_dict(), next_observation.to_dict(), episode.terminated, episode.truncated, episode.termination_reason))
+    except Exception as exc:
+        failure = {"type": type(exc).__name__, "message": str(exc)}
+        episode.termination_reason = "policy_or_runtime_error"
+
+    evaluation = episode.final_evaluation()
+    status = "failed" if failure else "truncated" if episode.truncated else "completed"
+    return RolloutArtifact(
+        run_id=run_id,
+        task_id=task.task_id,
+        episode_id=episode.episode_id,
+        policy=policy.name,
+        seed=seed,
+        status=status,
+        termination_reason=episode.termination_reason or "unknown",
+        steps=tuple(steps),
+        total_reward=sum(step.reward["total"] for step in steps),
+        final_evaluation=evaluation,
+        initial_state=episode.initial_state,
+        final_state=episode.harness.snapshot(),
+        environment={
+            "kind": "stateful_world_model_harness",
+            "baseline": baseline.name,
+            "state_schema_version": task.lineage.state_schema_version,
+            "task_lineage": task.to_dict()["lineage"],
+            "reward_config": asdict(episode.reward_config),
+        },
         failure=failure,
     )
 

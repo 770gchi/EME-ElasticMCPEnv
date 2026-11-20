@@ -34,7 +34,7 @@ hybrid-mcp-server
 
 MCP clients can read `hybrid://capabilities` to negotiate executor and schema versions and inspect local health.
 
-The default sandbox is local, but `HybridEnvironment` accepts a `SandboxAdapter` implementation. Transient backend failures use bounded retry and a circuit breaker; business-policy denials are never retried. External calibration JSONL redacts addresses, credentials, and user identifiers by default.
+The default sandbox is local, but `HybridEnvironment` accepts a `SandboxAdapter` implementation. Only explicitly typed transient failures on calls that the adapter declares retry-safe use bounded retry; unknown exceptions, unsafe mutations, and business-policy denials are never retried. The circuit breaker admits a single half-open probe. External calibration JSONL redacts addresses, credentials, and user identifiers by default.
 
 Summarize a calibration run with:
 
@@ -66,6 +66,29 @@ python scripts/run_benchmark.py \
 ```
 
 The report separates task/final-state correctness from route accuracy, simulator fidelity, unsafe sandbox misses, unnecessary sandbox use, exploit mutations, estimated cost, and latency.
+
+Run environment-reconstruction baselines on separate canonical build and hidden-label test traces with:
+
+```bash
+python scripts/run_reconstruction_baselines.py \
+  --build work/tau2-retail/build.jsonl \
+  --test work/tau2-retail/test.jsonl \
+  --output work/tau2-retail/baselines.json
+```
+
+This report is independent of the runtime's expected route labels. It compares exact replay, nearest-trace retrieval, and a conservatively induced deterministic worldbook. It includes exact-input split leakage auditing, seen/unseen and per-tool slices, coverage, observation fidelity, generic state-effect F1, false success, no-op accuracy, and unsafe mutation. The pinned tau2 Retail exporter and isolated setup instructions are in `integrations/tau2/`.
+
+Compare offline Reference-query selection policies with an episode-grouped calibration pool:
+
+```bash
+python scripts/run_calibration_selection.py \
+  --build work/tau2-retail/build.jsonl \
+  --test work/tau2-retail/test.jsonl \
+  --output work/tau2-retail/calibration-selection.json \
+  --budgets 0,10,25,50
+```
+
+This is a one-shot label-selection experiment: selectors never receive Reference observations, and selected labels are joined only after ranking. It is separate from the live `ExecutorResolver` compatibility path. On the current deterministic worldbook, the tested selectors do not yet produce a meaningful advantage over random selection; this negative result is retained as a gate before making Router claims.
 
 Compare router baselines and run sweeps/ablations with:
 
@@ -134,6 +157,17 @@ python scripts/run_rollout_baselines.py \
 
 The report compares scripted, seeded-random, and rule-based policies using the same observation/action/termination contract and decomposed rewards. Every artifact preserves the route decision, state versions, tool result, final task evaluation, environment/worldbook lineage, and individual reward components.
 
+Run the API-free closed-loop world-model benchmark:
+
+```bash
+python scripts/run_closed_loop_world_model_benchmark.py \
+  --output work/closed_loop_world_model_benchmark.json
+```
+
+This builds 24 Reference-only Construction cases: every tool has three successful and three denied examples, with disjoint entities and a frozen content hash. The same fixed action sequences then run on 20 validation/test tasks covering seen primitives, unseen composition, covered policy boundaries, and unseen high-value-refund/non-positive-coupon boundaries. Exact Replay, Trace Retrieval, success-only Worldbook, and policy-aware Worldbook share the same harness and independent router-free W2R replay.
+
+The current regression result is deliberately mixed: Exact/Retrieval abstain on all held-out actions; success-only Worldbook reaches 100% WM task success but has 50% false success; policy-aware Worldbook reduces false success to 28.57% and raises exact `ok/data/state_after` agreement from 54.55% to 81.82%, but still falsely approves all four unseen high-value-refund/non-positive-coupon cases. Raw W2R success is 50% because 10/20 requests are supposed to fail; W2R label accuracy is 100%. These 20 deterministic tasks validate the protocol and expose missing evidence families, but are not an external benchmark claim.
+
 Upgrade an existing persistent SQLite environment before use with:
 
 ```bash
@@ -173,7 +207,7 @@ python scripts/validate_traces.py examples/ecommerce_support/traces/refund_trace
 
 ## Research assumptions and limits
 
-Worldbook rules are executable only when their preconditions and confidence threshold are satisfied; missing evidence causes calibration rather than generation. Sandbox calls are treated as more costly. The current rules are hand-authored from two illustrative traces, comparisons cover key result fields rather than arbitrary semantic equivalence, and automatic rule repair, real services, LLM providers, Gymnasium wrappers, and PPO/GRPO are intentionally deferred.
+Worldbook rules are executable only when their preconditions and confidence threshold are satisfied; missing evidence causes calibration rather than generation. The legacy runtime config assigns normalized executor weights, but these are not measured monetary or infrastructure costs. The local closed-loop suite now has explicit task-family/OOD and policy-boundary slices; the external reconstruction path separately uses executable tau2 Retail traces. Offline Direct/Trace-RAG/Worldbook predictors, a persistent world-model harness, fixed-policy closed-loop rollout, and local/τ² W2R replay now exist, but a production Reference service, adaptive LLM task agent, external task-family/OOD split, Gymnasium wrappers, and PPO/GRPO remain deferred.
 
 ## Method references
 

@@ -18,6 +18,7 @@ from .prompting import PROMPT_VERSION, build_candidate_prompt
 from .provider import (
     GenerationRequest,
     GenerationResponse,
+    FileCachedProvider,
     MockTextProvider,
     OpenAICompatibleSettings,
     ProviderCapabilities,
@@ -38,6 +39,7 @@ __all__ = [
     "DeepSeekProvider",
     "GenerationRequest",
     "GenerationResponse",
+    "FileCachedProvider",
     "GenericMessagesExporter",
     "MockTextProvider",
     "OpenAIChatExporter",

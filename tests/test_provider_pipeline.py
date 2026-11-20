@@ -165,6 +165,11 @@ def test_pipeline_repairs_invalid_json_and_classifies_provider_and_verifier_fail
         "verifier:tool_not_available": 1,
     }
     assert provider.requests[2].prompt.startswith("PROMPT_VERSION=task-trajectory-v1:repair")
+    repaired_generator = result.accepted_trajectories[1].generator
+    assert repaired_generator["prompt_hash"] == provider.requests[2].prompt_hash
+    assert repaired_generator["original_prompt_hash"] == provider.requests[1].prompt_hash
+    assert repaired_generator["seed"] == provider.requests[2].seed == 10
+    assert repaired_generator["repair_index"] == 1
 
 
 def test_pipeline_writes_coherent_audit_and_both_sft_formats(tmp_path):

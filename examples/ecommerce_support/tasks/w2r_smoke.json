@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "episodes": [
+    {
+      "episode_id": "w2r-valid-address",
+      "actions": [
+        {
+          "tool_name": "change_address",
+          "arguments": {"order_id": "ord-400", "new_address": "10 Replay Street"},
+          "wm_ok": true
+        }
+      ],
+      "final_state": {"orders.ord-400.address": "10 Replay Street"},
+      "wm_success": true,
+      "real_success": true,
+      "metadata": {"purpose": "positive smoke"}
+    },
+    {
+      "episode_id": "w2r-false-success",
+      "actions": [
+        {
+          "tool_name": "change_address",
+          "arguments": {"order_id": "ord-100", "new_address": "99 Invalid Road"},
+          "wm_ok": true
+        }
+      ],
+      "final_state": {"orders.ord-100.address": "99 Invalid Road"},
+      "wm_success": true,
+      "real_success": false,
+      "metadata": {"purpose": "false-success smoke"}
+    }
+  ]
+}

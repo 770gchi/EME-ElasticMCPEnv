@@ -5,7 +5,6 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Literal
 
-from .delta import validate_canonical_state
 from .models import TRACE_SCHEMA_VERSION, EpisodeTrace, Observation
 
 
@@ -98,8 +97,8 @@ def validate_episode(trace: EpisodeTrace) -> TraceValidationReport:
             elif observation.state_before is None:
                 add("warning", "missing_state_pair", "Observation cannot provide transition delta", event.event_id)
             else:
-                for message in [*validate_canonical_state(observation.state_before), *validate_canonical_state(observation.state_after)]:
-                    add("error", "invalid_state", message, event.event_id)
+                if not isinstance(observation.state_before, dict) or not isinstance(observation.state_after, dict):
+                    add("error", "invalid_state", "State snapshots must be objects", event.event_id)
 
     for call_id, event_id in actions.items():
         if call_id not in observations:

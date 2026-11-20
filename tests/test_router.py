@@ -9,3 +9,11 @@ def test_router_selects_all_three_executor_types():
     assert env.call("create_refund", {"order_id": "ord-200", "reason": "wrong item"}, "routing").executor_type == "sandbox"
     assert all("reason" in entry["decision"] and "estimated_cost" in entry["decision"] for entry in env.route_log)
 
+
+def test_runtime_exposes_executor_resolver_with_compatibility_alias():
+    env = HybridEnvironment()
+
+    assert env.executor_resolver is env.router
+    capabilities = env.capabilities()
+    assert capabilities["executor_resolver"] == capabilities["router"]
+

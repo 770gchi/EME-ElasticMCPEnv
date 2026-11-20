@@ -130,13 +130,15 @@ class ProviderGenerationPipeline:
         for source in source_tasks:
             bundle, records, failure = self._request_candidate(source)
             generation_records.extend(records)
-            prompt_hash = records[0]["prompt_hash"] if records else _sha256(build_candidate_prompt(source))
+            original_prompt_hash = records[0]["prompt_hash"] if records else _sha256(build_candidate_prompt(source))
+            prompt_hash = records[-1]["prompt_hash"] if records else original_prompt_hash
             if failure:
                 rejected.append(failure)
                 continue
             assert bundle is not None
             task = bundle.task
-            response_meta = records[-1]["provider"]
+            final_record = records[-1]
+            response_meta = final_record["provider"]
             task = replace(
                 task,
                 lineage=replace(
@@ -156,8 +158,10 @@ class ProviderGenerationPipeline:
                     "model": response_meta["model"],
                     "prompt_version": PROMPT_VERSION,
                     "prompt_hash": prompt_hash,
-                    "temperature": self.temperature,
-                    "seed": self.seed,
+                    "original_prompt_hash": original_prompt_hash,
+                    "temperature": final_record["temperature"],
+                    "seed": final_record["seed"],
+                    "repair_index": final_record["repair_index"],
                     "usage": response_meta["usage"],
                     "latency_ms": response_meta["latency_ms"],
                     "attempts": response_meta["attempts"],

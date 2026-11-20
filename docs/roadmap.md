@@ -25,15 +25,15 @@
 | 确定性工具 | 已实现 4 个及 canonical transition | 后续扩展业务领域和权限模型 |
 | Worldbook simulator | 已实现 trace 构建、冲突分析和版本 manifest | 后续研究学习型规则归纳 |
 | Reference sandbox | 已实现 executor adapter、timeout/retry/circuit breaker | 后续接入可选远端 reference |
-| Router | 已实现五种策略、history-aware fallback 和实验框架 | 学习型 router 为可选研究项 |
+| Router | 在线路径已明确为`ExecutorResolver`；另实现六种无标签泄漏的离线Reference查询策略与预算实验 | 当前确定性worldbook下策略无显著差异，需接LLM/Trace2Env后重新验证 |
 | Calibration | 已实现聚合、proposal、replay、review、promotion、rollback | 后续增加人工审阅界面 |
 | MCP | 已实现真实 stdio transport 和协议测试 | 后续补充更多客户端兼容矩阵 |
-| Evaluation | 已实现冻结 240-case corpus、完整指标和统计报告 | 后续随训练阶段增加 agent 指标 |
+| Evaluation | 已实现冻结240-case corpus、τ² Retail桥、episode级Construction/Validation、无API与B0–B2 LLM baseline、stateful WM harness、本地task-family/OOD与policy-boundary closed-loop、失败taxonomy、paired cluster bootstrap、协议冻结/Test hash门禁、本地及τ²官方W2R replay | 实现外部task-family/OOD split、自适应LLM agent、官方Trace2Env/Hybrid正式长程指标 |
 | Data generation | 已实现冻结任务、verifier、Mock/DeepSeek provider、审计流水线和两种 SFT adapter | 后续按预算扩展生成规模 |
 | Training | 已实现 M7-A rollout/reward、三种 baseline、批量隔离与失败记录 | 缺少训练 adapter、checkpoint 与训练后冻结评测 |
 | 工程化 | 基础测试和文档已具备 | 缺少 CI、类型/格式检查、发布和兼容矩阵 |
 
-当前验收基线：`pytest -q` 为 102 个测试通过。M7-A 在 15 个冻结任务上，scripted 与 rule-based 均为 15/15 成功；seeded random 为 1/15，并自动报告 4 次 invalid、1 次 exploit。`required_tools` 防止只读任务不执行查询便直接获取成功奖励；所有 rollout 保存 route、state version、reward breakdown 和完整 lineage。
+当前验收基线：`pytest -q` 为 173 个测试通过（以当前工作树最终回归为准）。M7-A 在 15 个冻结任务上，scripted 与 rule-based 均为 15/15 成功；seeded random 为 1/15，并自动报告 4 次 invalid、1 次 exploit。15 个 scripted artifact 转换后在独立本地 Reference 的 W2R 均成功。τ² 官方 evaluator 自检中，公开 gold action sequence 通过、故意缺失 mutation 的序列失败；该自检验证 evaluator 接线，不作为模型成绩。
 
 ## 3. 阶段总览与依赖
 
@@ -365,6 +365,16 @@ candidate
 - [x] 增加 scripted、random 和 rule-based policy baseline。
 - [x] 支持批量 episode、seed 控制、episode 隔离和失败记录；并发执行进入 M7-B。
 - [x] 定义 rollout artifact，保存完整轨迹、路由、状态版本和 reward breakdown。
+- [x] sandbox 只重试显式 transient 且 adapter 声明幂等安全的调用；half-open 只允许单个探测请求。
+- [x] provider repair lineage 绑定最终成功请求，同时保留原始 prompt hash。
+- [ ] 为 simulator 命中增加可配置 shadow-sandbox 抽检，覆盖普通风险订单 30/31/45/60/61 天边界，避免未观测规则被当作零偏差。
+- [ ] 将 `configs/env/ecommerce.yaml` 接入统一环境工厂并校验 domain、tools、database；在接线前明确标记为声明性示例。
+- [ ] M7-B trainer 与 rollout CLI 统一读取 `configs/train/online_rl.yaml`，保存解析后的配置和配置 hash。
+- [x] 接入固定版本 `τ²-Bench Retail`：官方train/test动作可执行导出为canonical trace，含manifest/hash/状态投影/split审计；action sequence 可由官方`EnvironmentEvaluator`做DB/end-state W2R。尚未运行冻结后的Worldbook/Hybrid正式对比。
+- [x] 拆分在线 `ExecutorResolver` 与离线 calibration selection；实现Random、Low Confidence、Low Support、Risk、Diversity、Uncertainty+Diversity固定预算对比，并保留“当前无策略优势”的负结果。
+- [x] 本地闭环已接通24条Reference-only平衡Construction证据、20个固定action-sequence任务、task-family/OOD切片与独立Reference W2R。success-only Worldbook false-success为50%，policy-aware降至28.57%，但未见高金额退款/非正数优惠券仍4/4假批准，保留为明确的coverage缺口。
+- [ ] 接入 `AgentWorldBench MCP`，实现统一 next-observation adapter，并对比 Direct Prompting、Trace RAG、Worldbook Prompting、Harness only、Trace2Env 和 Hybrid MCP。
+- [ ] 在多领域 MCP 接口稳定后接入 `MCP-Atlas` 公共任务，评估真实 MCP server 上的任务成功、coverage、跨 server 组合和工具干扰；不将其作为当前单域 router 的首个验收门。
 - 可选加入 Gymnasium wrapper，但核心环境不依赖离散 action space。
 - 先接一个小规模/单机训练 adapter，再评估 OpenRLHF、VeRL 等大规模后端。
 - 对训练后的 agent 在冻结测试环境和 adversarial tasks 上评测。
@@ -503,5 +513,5 @@ candidate
 5. 实现 action-based replay。
 6. 增加重复调用、回滚、重启和 replay 测试。
 
-**M7-A 已完成**：observation/action/termination、独立分项 reward、完整 rollout artifact、scripted/random/rule-based baseline、批量隔离和失败记录均已验收。下一批次进入 **M7-B：单机训练 adapter、checkpoint/resume、并发 rollout 与训练后冻结评测**。
+**M7-A 已完成**：observation/action/termination、独立分项 reward、完整 rollout artifact、scripted/random/rule-based baseline、批量隔离和失败记录均已验收。RL 继续暂缓；下一批次先完成 **E2-C：补齐高金额/风险边界证据、自适应 task agent 与外部 benchmark task-family/OOD closed-loop**，环境真实性达到验收门槛后再进入 M7-B。
 

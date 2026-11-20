@@ -46,16 +46,22 @@ class ReferenceSandbox:
 
     def execute(self, call: ToolCall) -> ToolResult:
         if not self.circuit_breaker.allow_request():
-            return error_result(call, "sandbox", "circuit_open", "Sandbox circuit breaker is open", provenance=[f"sandbox:{self.adapter.name}"])
+            half_open = self.circuit_breaker.state == "half_open"
+            code = "circuit_half_open" if half_open else "circuit_open"
+            message = "Sandbox circuit breaker probe is already in flight" if half_open else "Sandbox circuit breaker is open"
+            return error_result(call, "sandbox", code, message, provenance=[f"sandbox:{self.adapter.name}"])
 
         last_result: ToolResult | None = None
         last_exception: Exception | None = None
+        attempts_made = 0
+        retry_safe = bool(getattr(self.adapter, "is_retry_safe", lambda _: False)(call))
         for attempt in range(1, self.retry_policy.max_attempts + 1):
+            attempts_made = attempt
             try:
                 result = self.adapter.execute(call)
             except Exception as exc:  # adapter boundary intentionally normalizes backend failures
                 last_exception = exc
-                if attempt < self.retry_policy.max_attempts:
+                if retry_safe and self.retry_policy.is_retryable_exception(exc) and attempt < self.retry_policy.max_attempts:
                     continue
                 break
             last_result = result
@@ -65,14 +71,15 @@ class ReferenceSandbox:
                 if attempt > 1:
                     result.provenance.append(f"sandbox:attempts:{attempt}")
                 return result
-            if attempt < self.retry_policy.max_attempts:
+            if retry_safe and attempt < self.retry_policy.max_attempts:
                 continue
+            break
 
         self.circuit_breaker.record_failure()
         if last_result is not None:
-            last_result.provenance.append(f"sandbox:attempts:{self.retry_policy.max_attempts}")
+            last_result.provenance.append(f"sandbox:attempts:{attempts_made}")
             return last_result
-        message = f"Sandbox adapter unavailable after {self.retry_policy.max_attempts} attempts"
+        message = f"Sandbox adapter unavailable after {attempts_made} attempts"
         if last_exception:
             message += f": {type(last_exception).__name__}"
         return error_result(call, "sandbox", "sandbox_unavailable", message, provenance=[f"sandbox:{self.adapter.name}"])

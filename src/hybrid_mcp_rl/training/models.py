@@ -91,6 +91,7 @@ class TaskStateEvaluation:
     total_conditions: int
     forbidden_violations: tuple[str, ...]
     missing_required_tools: tuple[str, ...] = ()
+    missing_required_attempted_tools: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

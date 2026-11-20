@@ -139,6 +139,7 @@ class BenchmarkRunner:
                 exploit_violations += 1
             case_passed = all(report["passed"] for report in step_reports) and all(final_checks.values())
             case_reports.append({"case_id": case.case_id, "category": case.category, "passed": case_passed, "steps": step_reports, "final_state_checks": final_checks, "unsafe_mutation": case_unsafe})
+            env.close()
 
         total_cases = len(case_reports)
         metric_counts = {

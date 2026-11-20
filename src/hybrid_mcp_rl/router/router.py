@@ -1,4 +1,4 @@
-"""Configurable trust and risk routing across the three executors."""
+"""Runtime executor resolution across program, simulator, and reference paths."""
 
 from __future__ import annotations
 
@@ -12,7 +12,13 @@ from hybrid_mcp_rl.worldbook.simulator import WorldbookSimulator
 from .strategies import RoutingInputs, RouterStrategy, get_strategy
 
 
-class HybridRouter:
+class ExecutorResolver:
+    """Resolve the executor for one live call.
+
+    This compatibility layer retains the original online fallback behavior. It is
+    intentionally separate from calibration query selection, which operates on a
+    pool after trajectories have been collected.
+    """
     def __init__(
         self,
         store: EpisodeStore,
@@ -45,4 +51,9 @@ class HybridRouter:
         order = self.store.get_order(call.episode_id, str(call.arguments.get("order_id", "")))
         inputs = RoutingInputs(call, program_supported, candidate, order, self.config, self._candidate_mismatch_rate(candidate))
         return self.strategy.select(inputs), candidate
+
+
+# Backward compatibility for callers that imported the MVP name. New code should
+# use ExecutorResolver so it is not confused with calibration-budget selection.
+HybridRouter = ExecutorResolver
 

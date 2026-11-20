@@ -7,6 +7,7 @@ import os
 import threading
 import time
 import tempfile
+import json
 from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Literal, Protocol
@@ -48,6 +49,7 @@ class GenerationResponse:
     latency_ms: float = 0.0
     request_id: str | None = None
     attempts: int = 1
+    cache_hit: bool = False
 
     def to_dict(self, *, include_text: bool = False) -> dict[str, Any]:
         value = asdict(self)
@@ -190,6 +192,63 @@ class RateLimitedProvider:
                 now = self.clock()
             self._next_allowed = max(now, self._next_allowed) + self.interval
         return self.provider.generate(request)
+
+
+class FileCachedProvider:
+    """Content-addressed response cache for reproducible paid-provider runs."""
+
+    def __init__(self, provider: TextProvider, cache_dir: str | Path) -> None:
+        self.provider = provider
+        self.cache_dir = Path(cache_dir)
+
+    def capabilities(self) -> ProviderCapabilities:
+        return self.provider.capabilities()
+
+    @staticmethod
+    def _key(request: GenerationRequest) -> str:
+        payload = {
+            "prompt_hash": request.prompt_hash,
+            "model": request.model,
+            "temperature": request.temperature,
+            "max_tokens": request.max_tokens,
+            "seed": request.seed,
+            "response_format": request.response_format,
+        }
+        return hashlib.sha256(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    def generate(self, request: GenerationRequest) -> GenerationResponse:
+        key = self._key(request)
+        path = self.cache_dir / f"{key}.json"
+        if path.exists():
+            value = json.loads(path.read_text(encoding="utf-8"))
+            return GenerationResponse(
+                text=value["text"],
+                provider=value["provider"],
+                provider_version=value["provider_version"],
+                model=value.get("model"),
+                usage=ProviderUsage(**value.get("usage", {})),
+                latency_ms=float(value.get("latency_ms", 0.0)),
+                request_id=value.get("request_id"),
+                attempts=int(value.get("attempts", 1)),
+                cache_hit=True,
+            )
+        response = self.provider.generate(request)
+        self.cache_dir.mkdir(parents=True, exist_ok=True)
+        content = json.dumps(response.to_dict(include_text=True), ensure_ascii=False, sort_keys=True) + "\n"
+        descriptor, temporary = tempfile.mkstemp(prefix=f".{key}.", dir=self.cache_dir, text=True)
+        try:
+            with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+                handle.write(content)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, path)
+        except BaseException:
+            try:
+                os.unlink(temporary)
+            except FileNotFoundError:
+                pass
+            raise
+        return response
 
 
 @dataclass(frozen=True, slots=True)

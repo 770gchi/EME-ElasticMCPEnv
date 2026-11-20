@@ -90,6 +90,9 @@ class EpisodeStore:
         )
         self.migration = migrate_connection(self.connection)
 
+    def close(self) -> None:
+        self.connection.close()
+
     @contextmanager
     def atomic(self) -> Iterator[None]:
         """Commit state and audit writes together, or roll all of them back."""
