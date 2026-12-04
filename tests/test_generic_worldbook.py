@@ -74,6 +74,41 @@ def test_induced_worldbook_requires_support_and_abstains_on_unseen_tool():
     assert book.predict("unknown", {}, {}).reason == "no_matching_rule"
 
 
+def test_numeric_induction_represents_disjoint_denials_and_bounded_success_interval():
+    examples = []
+    for index, amount in enumerate((-5.0, 0.0, 1.0, 25.0, 50.0, 51.0, 100.0)):
+        allowed = 0.0 < amount <= 50.0
+        examples.append(
+            InductionExample(
+                f"amount-{index}",
+                "bounded_action",
+                {"amount": amount},
+                {},
+                {},
+                allowed,
+                {"accepted": True} if allowed else {},
+                None if allowed else {"code": "out_of_range"},
+            )
+        )
+
+    book = InducedWorldbook(examples)
+
+    expected = ((-1.0, False), (10.0, True), (50.0, True), (75.0, False))
+    for amount, allowed in expected:
+        prediction = book.predict("bounded_action", {"amount": amount}, {})
+        assert prediction.supported
+        assert prediction.ok is allowed
+        assert prediction.confidence == 1.0
+
+    success_rule = next(rule for rule in book.rules if rule.ok)
+    assert len(success_rule.conditions) == 2
+    report_rule = next(rule for rule in book.report()["rules"] if rule["ok"])
+    assert [condition["path"] for condition in report_rule["conditions"]] == [
+        "arguments.amount",
+        "arguments.amount",
+    ]
+
+
 def test_induction_uses_minimal_discriminative_conditions_and_ignores_nested_ids():
     pending_one = example("p1", "o1", "pending", allowed=True)
     pending_two = example("p2", "o2", "pending", allowed=True)

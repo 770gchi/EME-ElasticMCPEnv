@@ -1,6 +1,8 @@
 # Hybrid MCP Environment for Agentic RL
 
-This repository is a minimal, reproducible ecommerce environment for studying trust-aware routing of agent tool calls. An agent sees one MCP interface while the environment selects one of three execution paths:
+> **Under Construction** · Research prototype. The local environment, rollout harness, and reference replay are runnable. The research goal is to test whether environments reconstructed from interaction traces can produce reliable rollouts and rewards for RL post-training. RL training and formal external multi-step comparisons are pending.
+
+The ecommerce prototype exposes one MCP interface with three execution paths:
 
 - **program** for deterministic SQLite-backed behavior;
 - **simulator** for explicit, evidence-linked worldbook rules;
@@ -164,9 +166,9 @@ python scripts/run_closed_loop_world_model_benchmark.py \
   --output work/closed_loop_world_model_benchmark.json
 ```
 
-This builds 24 Reference-only Construction cases: every tool has three successful and three denied examples, with disjoint entities and a frozen content hash. The same fixed action sequences then run on 20 validation/test tasks covering seen primitives, unseen composition, covered policy boundaries, and unseen high-value-refund/non-positive-coupon boundaries. Exact Replay, Trace Retrieval, success-only Worldbook, and policy-aware Worldbook share the same harness and independent router-free W2R replay.
+The current suite builds 30 Reference-only cases (12 successes and 18 denials) and evaluates 24 fixed-action tasks across validation and test. Exact Replay, Trace Retrieval, success-only Worldbook, and policy-aware Worldbook share the same harness and independent local Reference replay (W2R). The revised construction set covers high-value refunds and non-positive coupons, and holds out repeat refunds and refunds on processing orders as unseen policy boundaries.
 
-The current regression result is deliberately mixed: Exact/Retrieval abstain on all held-out actions; success-only Worldbook reaches 100% WM task success but has 50% false success; policy-aware Worldbook reduces false success to 28.57% and raises exact `ok/data/state_after` agreement from 54.55% to 81.82%, but still falsely approves all four unseen high-value-refund/non-positive-coupon cases. Raw W2R success is 50% because 10/20 requests are supposed to fail; W2R label accuracy is 100%. These 20 deterministic tasks validate the protocol and expose missing evidence families, but are not an external benchmark claim.
+In the local regression run, 14 of 24 tasks were false successes with the success-only Worldbook. The policy-aware Worldbook predicted success on 10 tasks and all 10 passed Reference replay. It still abstained on four calls and matched only 8 of 14 checked error codes. Every unseen-boundary episode had an observation mismatch. These results describe the current fixed-action suite.
 
 Upgrade an existing persistent SQLite environment before use with:
 
@@ -205,9 +207,14 @@ Validate a trace file with:
 python scripts/validate_traces.py examples/ecommerce_support/traces/refund_traces.jsonl
 ```
 
-## Research assumptions and limits
+## Known limitations and next steps
 
-Worldbook rules are executable only when their preconditions and confidence threshold are satisfied; missing evidence causes calibration rather than generation. The legacy runtime config assigns normalized executor weights, but these are not measured monetary or infrastructure costs. The local closed-loop suite now has explicit task-family/OOD and policy-boundary slices; the external reconstruction path separately uses executable tau2 Retail traces. Offline Direct/Trace-RAG/Worldbook predictors, a persistent world-model harness, fixed-policy closed-loop rollout, and local/τ² W2R replay now exist, but a production Reference service, adaptive LLM task agent, external task-family/OOD split, Gymnasium wrappers, and PPO/GRPO remain deferred.
+- **State and policy fidelity.** Learned rules can conflict, abstain, or return the wrong denial reason. The online simulator also has a known policy gap: the default Worldbook allows some refunds through day 60, while the local Reference uses a 30-day window. Simulator-only calls do not automatically produce calibration comparisons.
+- **External evaluation.** The [τ²-Bench Retail integration](integrations/tau2/README.md) exports official traces and replays candidate actions with the official environment evaluator. The current adapter grades environment and database state. A formal adaptive-agent comparison, conversation assessment, and task-family holdout are pending. Earlier auditing found that about 59% of official test transitions had exact inputs in the original build pool.
+- **Router evidence.** The executor cost weights are configuration values. The offline selection experiment did not show a clear advantage over random selection. Measured end-to-end savings and a task-quality benefit remain open questions.
+- **RL post-training.** The project has verified trajectories, rewards, and scripted rollouts. It has not trained an RL policy or established downstream improvements. The next research experiment will compare whether different construction traces, including failures and recoveries, produce rewards that agree with an independent Reference before running an equal-budget training comparison.
+
+See the [project status (LaTeX)](docs/project_status.tex) for a short project summary and the [experiment plan](docs/experiment_plan.md) for protocols and earlier results.
 
 ## Method references
 

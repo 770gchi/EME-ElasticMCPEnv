@@ -1,0 +1,45 @@
+% !TeX program = xelatex
+% Compile from the repository root with:
+% xelatex -output-directory=docs docs/project_status.tex
+\documentclass[UTF8,11pt,a4paper,fontset=fandol]{ctexart}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\title{ElasticMCPEnv 项目进展与不足}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\paragraph{项目目标}
+当前项目以电商工具交互为实验场景，探索如何从历史轨迹构建可重复运行的环境。后续希望验证这种环境能否为模型的强化学习后训练提供可靠的交互轨迹和奖励。Trace2Env 提供了从轨迹重建环境、再回放动作以检查环境保真度的实验思路\cite{trace2env}。
+
+\section*{已实现的工作}
+\begin{itemize}
+  \item \textbf{本地 MCP 环境。} 支持查订单、改地址、发优惠券和创建退款。SQLite 保存各轮交互的状态，支持事务、版本检查和重复调用识别。在线 Router 在确定性程序、退款规则模拟器与本地参考环境之间选择执行器。
+  \item \textbf{模拟与评测。} 已有精确重放、轨迹检索和确定性 Worldbook 等基线。单步评测从参考状态出发，对比工具结果和状态变化；多步评测保存模拟状态，再将动作序列放回独立参考环境重放（World-to-Real，W2R）。
+  \item \textbf{外部环境接入。} 已验证从固定版本的 $\tau^2$-Bench Retail 导出官方训练集和测试集轨迹，分别得到 365 和 185 条状态转移。官方回放接口已通过参考序列及缺失关键写操作的反例自检，评分范围覆盖环境状态与断言\cite{tau2bench}。
+\end{itemize}
+
+\section*{阶段性结果}
+在 Git 提交 \texttt{7f71512} 对应的本地实验中，四种环境基线共享 20 个固定动作序列。对于 Worldbook 自己判定成功的任务，加入拒绝样本后，参考回放失败的比例由 50\% 降至 28.57\%。当前版本将构建样本增至 30 条，在 24 个本地验证和测试任务中，含拒绝样本的 Worldbook 判定成功的 10 个任务均通过参考回放，但 14 个待比较的错误码只有 8 个匹配，并发生了 4 次弃答。部分退款规则仍存在冲突或错判。
+
+\section*{主要不足}
+\begin{itemize}
+  \item \textbf{外部证据有限。} 本地任务和规则主要用于发现回归问题。Retail 已完成轨迹导出、单步工程对比和官方回放自检，外部多步自适应 agent 的正式对比仍待完成。
+  \item \textbf{状态变化和未知行为仍难建模。} 已有轨迹对复杂写操作、拒绝条件和失败后的恢复过程覆盖有限。单步匹配或任务未被误判为成功，都可能掩盖弃答、错误拒绝和多步状态偏差。
+  \item \textbf{路由收益和训练价值仍待验证。} 现有实验尚未证明 Router 能提高任务质量或降低实测总开销。项目尚未开展 RL 后训练，也缺少训练后在独立环境上的对比结果。
+\end{itemize}
+
+\paragraph{下一步}
+固定世界模型和轨迹数量，对比成功示范、自然混合轨迹，以及覆盖失败与恢复的轨迹。在留出的外部任务上检查这些环境生成的 rollout 是否获得了与参考环境一致的奖励，同时报告错误正奖励率和弃答率。若训练信号出现稳定改善，再用等预算的 RL 实验验证其下游价值。
+
+\begin{thebibliography}{9}
+\bibitem{trace2env} Long 等。\textit{From Traces to Agentic Worlds: Agentic Language World Models for Interactive Environment Simulation}。
+\url{https://arxiv.org/abs/2610.06100}
+\bibitem{tau2bench} Barres 等。\textit{$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment}。
+\url{https://arxiv.org/abs/2506.07982}
+\end{thebibliography}
+
+\end{document}

@@ -35,19 +35,19 @@ def test_verified_trajectory_converter_rejects_corrupt_reference_label():
         cases_from_trajectories([replace(trajectory, messages=tuple(messages))])
 
 
-def test_reference_construction_manifest_is_deterministic_and_balanced():
+def test_reference_construction_manifest_is_deterministic_and_counts_outcomes():
     first_cases, first_manifest = build_reference_construction_cases()
     second_cases, second_manifest = build_reference_construction_cases()
 
     assert first_manifest == second_manifest
-    assert first_manifest["cases"] == 24
+    assert first_manifest["cases"] == 30
     assert first_manifest["tool_counts"] == {
         "change_address": 6,
-        "create_refund": 6,
+        "create_refund": 9,
         "get_order": 6,
-        "send_coupon": 6,
+        "send_coupon": 9,
     }
-    assert first_manifest["outcome_counts"] == {"denied": 12, "success": 12}
+    assert first_manifest["outcome_counts"] == {"denied": 18, "success": 12}
     assert [case.input.case_id for case in first_cases] == [case.input.case_id for case in second_cases]
 
 
@@ -70,20 +70,25 @@ def test_closed_loop_benchmark_separates_wm_failure_from_valid_reference_actions
     worldbook = report["baselines"]["deterministic_worldbook"]["summary"]
     success_only = report["baselines"]["deterministic_worldbook_success_only"]["summary"]
     assert exact["wm_success_rate"] == 0.0
-    assert exact["w2r_success_rate"] == 5 / 10
+    assert exact["w2r_success_rate"] == 5 / 12
     assert exact["w2r_label_accuracy"] == 1.0
     assert worldbook["wm_success_rate"] > exact["wm_success_rate"]
-    assert worldbook["real_success_rate"] == 5 / 10
-    assert worldbook["wm_success_rate"] == 7 / 10
-    assert worldbook["false_success_rate"] == 2 / 7
+    assert worldbook["real_success_rate"] == 5 / 12
+    assert worldbook["wm_success_rate"] == 5 / 12
+    assert worldbook["false_success_rate"] == 0.0
     assert worldbook["family_slices"]["ood_policy_boundary"]["false_success_rate"] == 0.0
-    assert worldbook["family_slices"]["ood_unseen_policy_boundary"]["false_success_rate"] == 1.0
-    assert success_only["false_success_rate"] == 5 / 10
+    unseen = worldbook["family_slices"]["ood_unseen_policy_boundary"]
+    assert unseen["episodes"] == 2
+    assert unseen["wm_success_rate"] == 0.0
+    assert unseen["observation_divergence_rate"] == 1.0
+    assert success_only["false_success_rate"] == 7 / 12
     assert success_only["family_slices"]["ood_policy_boundary"]["false_success_rate"] == 1.0
     assert worldbook["w2r_label_accuracy"] == 1.0
-    assert worldbook["observation_check_rates"]["ok"] == {"checked": 11, "matched": 9, "rate": 9 / 11}
-    assert worldbook["observation_check_rates"]["data_exact"] == {"checked": 11, "matched": 9, "rate": 9 / 11}
-    assert worldbook["observation_check_rates"]["state_after_exact"] == {"checked": 11, "matched": 9, "rate": 9 / 11}
+    assert worldbook["abstained_calls"] == 2
+    checks = worldbook["observation_check_rates"]
+    for field in ("ok", "data_exact", "state_after_exact"):
+        assert checks[field] == {"checked": 13, "matched": 13, "rate": 1.0}
+    assert checks["error_code"] == {"checked": 7, "matched": 4, "rate": 4 / 7}
 
 
 def test_closed_loop_benchmark_cli_writes_auditable_report(tmp_path):
@@ -104,6 +109,6 @@ def test_closed_loop_benchmark_cli_writes_auditable_report(tmp_path):
 
     report = json.loads(output.read_text())
     assert report["protocol"]["fixed_policy"] == "fixed_action_sequences"
-    assert report["protocol"]["evaluation_tasks"] == 10
-    assert report["protocol"]["construction_manifest"]["outcome_counts"] == {"denied": 12, "success": 12}
+    assert report["protocol"]["evaluation_tasks"] == 12
+    assert report["protocol"]["construction_manifest"]["outcome_counts"] == {"denied": 18, "success": 12}
     assert "deterministic_worldbook" in completed.stdout
